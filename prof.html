@@ -179,85 +179,13 @@ const COLS_SERIE = [
 /* themeMode : 'libre' (l'élève choisit), 'projet' (thème de son projet par défaut), 'fixe' (imposé par section), 'aucun' */
 const UNITS = [
   {
-    id: 's1', tag: 'S1', titre: 'Séance 1', sous: "Chorégraphie imposée – je découvre mes réactions à l'effort",
+    id: 's1', tag: 'S1', auto: true, titre: 'Séance 1', sous: "Chorégraphie imposée – je découvre mes réactions à l'effort",
     objectif: "Apprendre les blocs imposés 1 et 2 ; observer l'évolution de ma FC et de mes ressentis.",
     themeMode: 'libre',
     sections: [
       { t: 'releves', k: 'r', titre: 'Mes relevés', cols: [{ k: 'a', l: 'Au repos', noZone: true }, { k: 'b', l: "Après 1 min d'effort" }, { k: 'c', l: "Après 5 min d'effort" }] },
       { t: 'radars', items: [{ k: 'ra', l: "Ressentis après 1 min d'effort" }, { k: 'rb', l: "Ressentis après 5 min d'effort" }] },
       { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
-    ]
-  },
-  {
-    id: 's2', tag: 'S2', titre: 'Séance 2', sous: 'Chorégraphie imposée + découverte des thèmes 1 et 2',
-    objectif: "Vivre les thèmes 1 et 2 et tester l'effet de deux paramètres : hauteur du step et tempo (BPM).",
-    themeMode: 'fixe', themesFixes: [1, 2],
-    sections: [
-      { t: 'consigne', theme: 1, txt: 'Thème 1 – Effort bref et intense : 6 × 3 min, récupération 3 min. Objectif : FC > 85 % FCR en fin de série. Séries 1-2 sans paramètre, 3-4 avec hauteur du step, 5-6 avec BPM plus élevé.' },
-      { t: 'releves', k: 'r1', theme: 1, titre: 'Mes relevés – thème 1', cols: [{ k: 'a', l: 'Séries 1-2 : sans paramètre' }, { k: 'b', l: 'Séries 3-4 : step plus haut' }, { k: 'c', l: 'Séries 5-6 : BPM plus élevé' }] },
-      { t: 'consigne', theme: 2, txt: 'Thème 2 – Effort long et soutenu : 3 × 7 min, récupération 4 min. Objectif : FC entre 70 et 85 % FCR. Départs décalés toutes les 2 min 30 pour que chacun prenne sa FC.' },
-      { t: 'releves', k: 'r2', theme: 2, titre: 'Mes relevés – thème 2', cols: [{ k: 'a', l: 'Fin série 1' }, { k: 'b', l: 'Fin série 2' }, { k: 'c', l: 'Fin série 3' }] },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar après le thème 1' }, { k: 'rb', l: 'Radar après le thème 2' }] },
-      { t: 'choix', k: 'param', l: 'Quel paramètre a le plus fait monter ma FC ?', opts: ['hauteur', 'BPM', 'les deux'] }
-    ]
-  },
-  {
-    id: 's3', tag: 'S3', titre: 'Séance 3', sous: 'Découverte du thème 3 + choix de mon thème',
-    objectif: 'Vivre le thème 3 (effort modéré et prolongé), comparer les 3 thèmes et choisir mon thème personnel.',
-    themeMode: 'fixe', themesFixes: [3],
-    sections: [
-      { t: 'consigne', theme: 3, txt: 'Thème 3 – Effort modéré et prolongé : 2 × 12 min, récupération 4 min. Objectif : FC entre 50 et 65 % FCR, je peux parler.' },
-      { t: 'releves', k: 'r', theme: 3, titre: 'Mes relevés', cols: [{ k: 'a', l: 'Après 1 min' }, { k: 'b', l: 'Après 6 min' }, { k: 'c', l: 'Fin de série 2' }] },
-      { t: 'radars', items: [{ k: 'ra', l: "Radar après 1 min d'effort" }, { k: 'rb', l: 'Radar en fin de séance' }] },
-      { t: 'monchoix' }
-    ]
-  },
-  {
-    id: 's4', tag: 'S4', titre: 'Séance 4', sous: 'Chorégraphie inventée – bloc 1',
-    objectif: 'Créer un bloc de 32 temps (avec au moins un pas complexe) et répéter : chorégraphie imposée + bloc inventé.',
-    themeMode: 'projet',
-    sections: [
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: COLS_REP },
-      { t: 'chore', bloc: 'b3', l: 'Écrire mon bloc inventé n° 1' },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar en fin de séance' }] },
-      { t: 'checks', k: 'exig', l: 'Mon bloc respecte-t-il les exigences ?', items: ['32 temps', 'pas complexe', 'côtés D et G', 'mémorisé sans hésitation'] },
-      { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
-    ]
-  },
-  {
-    id: 's5', tag: 'S5', titre: 'Séance 5', sous: 'Chorégraphie inventée – bloc 2',
-    objectif: "Créer un 2e bloc de 32 temps et répéter l'enchaînement complet ; commencer à jouer sur mes paramètres.",
-    themeMode: 'projet',
-    sections: [
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: COLS_REP },
-      { t: 'chore', bloc: 'b4', l: 'Écrire mon bloc inventé n° 2' },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar en fin de séance' }] },
-      { t: 'params', k: 'par', l: "Paramètres utilisés aujourd'hui" },
-      { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
-    ]
-  },
-  {
-    id: 's6', tag: 'S6', titre: 'Séance 6', sous: 'Fin de la chorégraphie + 1re évaluation blanche',
-    objectif: "Terminer la chorégraphie inventée, répéter l'enchaînement complet et tester ma séquence d'entraînement.",
-    themeMode: 'projet',
-    sections: [
-      { t: 'sequence', k: 'seq', l: "Ma séquence d'entraînement prévue" },
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: COLS_SERIE },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar en fin de séance' }] },
-      { t: 'ouinon', k: 'modif', l: 'Je modifie ma séquence ?' },
-      { t: 'texte', k: 'modifTxt', l: 'Si oui, quoi et pourquoi ?' }
-    ]
-  },
-  {
-    id: 's7', tag: 'S7', titre: 'Séance 7', sous: '2e évaluation blanche',
-    objectif: "Réaliser l'épreuve en conditions réelles, avec mon partenaire-coach, et fixer ma séquence définitive.",
-    themeMode: 'projet',
-    sections: [
-      { t: 'sequence', k: 'seq', l: "Ma séquence d'entraînement (version définitive)", copyFrom: 's6' },
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: COLS_SERIE },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar en fin de séance' }] },
-      { t: 'texte', k: 'coach', l: 'Conseil de mon coach' },
-      { t: 'texte', k: 'modifs', l: 'Dernières modifications' }
     ]
   },
   {
@@ -446,7 +374,7 @@ function radarSVG(vals, cmp) {
 <script>
 (function () {
   'use strict';
-  const CODES_CLEAR = [{"id": "s1", "code": "BASIC-47"}, {"id": "s2", "code": "TEMPO-82"}, {"id": "s3", "code": "VSTEP-31"}, {"id": "s4", "code": "MAMBO-56"}, {"id": "s5", "code": "LUNGE-29"}, {"id": "s6", "code": "JAZZ-73"}, {"id": "s7", "code": "CHEVAL-18"}, {"id": "ep", "code": "KNEEUP-64"}, {"id": "bi", "code": "TAP-90"}];
+  const CODES_CLEAR = [{"id": "s1", "code": "BASIC-47"}, {"id": "ep", "code": "KNEEUP-64"}, {"id": "bi", "code": "TAP-90"}];
   const $ = (s, r = document) => r.querySelector(s);
   const viewEl = $('#view');
   let tab = 'qr', detail = null, fullIdx = null, DL = null;
@@ -471,7 +399,7 @@ function radarSVG(vals, cmp) {
     viewEl.innerHTML = head + (tab === 'qr' ? renderQR() : (detail != null ? renderDetail(detail) : renderClasse()));
   }
   function renderQR() {
-    return `<p class="callout">Projette ou affiche le QR en début de séance : les élèves le scannent dans l’appli, ou tapent le code écrit dessous. Un QR débloque sa séance et toutes les précédentes, pour que les absents rattrapent. Touche une carte pour l’afficher en plein écran.</p>
+    return `<p class="callout">Les séances apparaissent automatiquement chez les élèves dès leur mise en ligne : les QR codes ne sont plus utilisés (l’appli élève n’a plus de lecteur de QR).</p>
       <div class="qr-grid" style="margin-top:14px">${UNITS.map((u, i) => { const c = CODES_CLEAR.find(x => x.id === u.id); return `<button class="qr-card" data-full="${i}"><span class="hd"><span class="tag">${u.tag}</span><b>${esc(u.titre)}</b></span><span class="qr-img">${qrSVG(c.code)}</span><span class="code">${c.code}</span></button>`; }).join('')}</div>
       <p class="note">Pour afficher les QR au mur du gymnase, utilise le PDF imprimable fourni avec l’appli (un QR par page).</p>`;
   }
@@ -516,7 +444,7 @@ function radarSVG(vals, cmp) {
     const rows = CLASSE.map((x, i) => {
       const d = x.d, p = d.profil || {}, st = stats(d), th = d.projet?.theme, z = th ? zoneFor(d, th) : null;
       const rep = REPARTITIONS.find(r => r.k === p.repartition);
-      const dots = UNITS.map(u => { const open = d.unlocked?.[u.id]; const f = open ? unitFields(d, u).pct : 0; return `<span class="dot${open ? '' : ' lock'}" title="${esc(u.titre)} : ${open ? f + ' %' : 'verrouillée'}"><i style="height:${f}%"></i></span>`; }).join('');
+      const dots = UNITS.map(u => { const open = d.unlocked?.[u.id] || u.auto; const f = open ? unitFields(d, u).pct : 0; return `<span class="dot${open ? '' : ' lock'}" title="${esc(u.titre)} : ${open ? f + ' %' : 'verrouillée'}"><i style="height:${f}%"></i></span>`; }).join('');
       return `<tr class="row" data-detail="${i}" tabindex="0"><td class="name"><b>${esc((p.nom || '').toUpperCase())} ${esc(p.prenom || '')}</b><small>${esc(p.classe || '')}${p.groupe ? ' · gr. ' + esc(p.groupe) : ''}</small></td>
         <td>${th ? `<span class="zpill t${th}">T${th}${z ? ` · ${z.bas}–${z.haut}` : ''}</span>` : '<span class="muted">—</span>'}</td>
         <td><div class="dots">${dots}</div></td>
@@ -561,7 +489,7 @@ function radarSVG(vals, cmp) {
         </dl>${q('Justification du thème', d.projet?.justif)}</div>
       </div>`;
     for (const u of UNITS) {
-      if (!d.unlocked?.[u.id]) continue;
+      if (!d.unlocked?.[u.id] && !u.auto) continue;
       const s = d.seances?.[u.id] || {}, f = unitFields(d, u);
       html += `<div class="unit-h"><span class="tag">${u.tag}</span><h3>${esc(u.titre)}</h3><small>${f.pct} % rempli${s.date ? ' · ' + new Date(s.date + 'T12:00').toLocaleDateString('fr-FR') : ''}</small></div>`;
       let body = '';
@@ -607,7 +535,7 @@ function radarSVG(vals, cmp) {
     const head = ['Nom', 'Prénom', 'Classe', 'Groupe', 'Âge', 'FC repos', 'FC max', 'Thème', 'Zone basse', 'Zone haute', 'Modalité', 'AFL2/AFL3', ...UNITS.map(u => u.tag + ' %'), 'Relevés', 'Dans la zone', '% dans la zone', '> FC max', 'Observations'];
     return [head, ...CLASSE.map(({ d }) => {
       const p = d.profil || {}, c = fcCalc(d), th = d.projet?.theme, z = th ? zoneFor(d, th) : null, st = stats(d);
-      return [p.nom, p.prenom, p.classe, p.groupe, p.age, c.repos, c.fcmax, th, z?.bas, z?.haut, d.projet?.modalite, p.repartition, ...UNITS.map(u => d.unlocked?.[u.id] ? unitFields(d, u).pct : ''), st.n, st.inZ, st.pct, st.over, (d.obs || []).length];
+      return [p.nom, p.prenom, p.classe, p.groupe, p.age, c.repos, c.fcmax, th, z?.bas, z?.haut, d.projet?.modalite, p.repartition, ...UNITS.map(u => d.unlocked?.[u.id] || u.auto ? unitFields(d, u).pct : ''), st.n, st.inZ, st.pct, st.over, (d.obs || []).length];
     })];
   }
   function relRows() {
@@ -634,7 +562,7 @@ function radarSVG(vals, cmp) {
     const c = fcCalc(d);
     const fcAt = (pct) => String(Math.round(c.repos + c.fcr * pct));
     const radar = (base) => Object.fromEntries(RADAR_AXES.map((a, i) => [a.k, String(Math.max(0, Math.min(10, Math.round(base[i] + (R() * 2 - 1)))))]));
-    UNITS.forEach((u, i) => { if (i < o.upto) d.unlocked[u.id] = true; });
+    d.unlocked.s1 = true;
     const T = THEMES[o.theme], mid = (T.pmin + T.pmax) / 2;
     const day = n => `2026-11-${String(5 + 7 * n).padStart(2, '0')}`;
     d.seances.s1 = { date: day(0), theme: String(o.theme), r: { a: { fc: String(o.repos + 4), rpe: '0' }, b: { fc: fcAt(0.45 + R() * 0.1), rpe: '3' }, c: { fc: fcAt(mid + (R() - 0.5) * 0.2), rpe: '6' } }, ra: radar([3, 7, 8, 3, 2, 2]), rb: radar([6, 6, 7, 6, 5, 5]), retiens: o.retiens };

@@ -370,85 +370,13 @@ const COLS_SERIE = [
 /* themeMode : 'libre' (l'élève choisit), 'projet' (thème de son projet par défaut), 'fixe' (imposé par section), 'aucun' */
 const UNITS = [
   {
-    id: 's1', tag: 'S1', titre: 'Séance 1', sous: "Chorégraphie imposée – je découvre mes réactions à l'effort",
+    id: 's1', tag: 'S1', auto: true, titre: 'Séance 1', sous: "Chorégraphie imposée – je découvre mes réactions à l'effort",
     objectif: "Apprendre les blocs imposés 1 et 2 ; observer l'évolution de ma FC et de mes ressentis.",
     themeMode: 'libre',
     sections: [
       { t: 'releves', k: 'r', titre: 'Mes relevés', cols: [{ k: 'a', l: 'Au repos', noZone: true }, { k: 'b', l: "Après 1 min d'effort" }, { k: 'c', l: "Après 5 min d'effort" }] },
       { t: 'radars', items: [{ k: 'ra', l: "Ressentis après 1 min d'effort" }, { k: 'rb', l: "Ressentis après 5 min d'effort" }] },
       { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
-    ]
-  },
-  {
-    id: 's2', tag: 'S2', titre: 'Séance 2', sous: 'Chorégraphie imposée + découverte des thèmes 1 et 2',
-    objectif: "Vivre les thèmes 1 et 2 et tester l'effet de deux paramètres : hauteur du step et tempo (BPM).",
-    themeMode: 'fixe', themesFixes: [1, 2],
-    sections: [
-      { t: 'consigne', theme: 1, txt: 'Thème 1 – Effort bref et intense : 6 × 3 min, récupération 3 min. Objectif : FC > 85 % FCR en fin de série. Séries 1-2 sans paramètre, 3-4 avec hauteur du step, 5-6 avec BPM plus élevé.' },
-      { t: 'releves', k: 'r1', theme: 1, titre: 'Mes relevés – thème 1', cols: [{ k: 'a', l: 'Séries 1-2 : sans paramètre' }, { k: 'b', l: 'Séries 3-4 : step plus haut' }, { k: 'c', l: 'Séries 5-6 : BPM plus élevé' }] },
-      { t: 'consigne', theme: 2, txt: 'Thème 2 – Effort long et soutenu : 3 × 7 min, récupération 4 min. Objectif : FC entre 70 et 85 % FCR. Départs décalés toutes les 2 min 30 pour que chacun prenne sa FC.' },
-      { t: 'releves', k: 'r2', theme: 2, titre: 'Mes relevés – thème 2', cols: [{ k: 'a', l: 'Fin série 1' }, { k: 'b', l: 'Fin série 2' }, { k: 'c', l: 'Fin série 3' }] },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar après le thème 1' }, { k: 'rb', l: 'Radar après le thème 2' }] },
-      { t: 'choix', k: 'param', l: 'Quel paramètre a le plus fait monter ma FC ?', opts: ['hauteur', 'BPM', 'les deux'] }
-    ]
-  },
-  {
-    id: 's3', tag: 'S3', titre: 'Séance 3', sous: 'Découverte du thème 3 + choix de mon thème',
-    objectif: 'Vivre le thème 3 (effort modéré et prolongé), comparer les 3 thèmes et choisir mon thème personnel.',
-    themeMode: 'fixe', themesFixes: [3],
-    sections: [
-      { t: 'consigne', theme: 3, txt: 'Thème 3 – Effort modéré et prolongé : 2 × 12 min, récupération 4 min. Objectif : FC entre 50 et 65 % FCR, je peux parler.' },
-      { t: 'releves', k: 'r', theme: 3, titre: 'Mes relevés', cols: [{ k: 'a', l: 'Après 1 min' }, { k: 'b', l: 'Après 6 min' }, { k: 'c', l: 'Fin de série 2' }] },
-      { t: 'radars', items: [{ k: 'ra', l: "Radar après 1 min d'effort" }, { k: 'rb', l: 'Radar en fin de séance' }] },
-      { t: 'monchoix' }
-    ]
-  },
-  {
-    id: 's4', tag: 'S4', titre: 'Séance 4', sous: 'Chorégraphie inventée – bloc 1',
-    objectif: 'Créer un bloc de 32 temps (avec au moins un pas complexe) et répéter : chorégraphie imposée + bloc inventé.',
-    themeMode: 'projet',
-    sections: [
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: COLS_REP },
-      { t: 'chore', bloc: 'b3', l: 'Écrire mon bloc inventé n° 1' },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar en fin de séance' }] },
-      { t: 'checks', k: 'exig', l: 'Mon bloc respecte-t-il les exigences ?', items: ['32 temps', 'pas complexe', 'côtés D et G', 'mémorisé sans hésitation'] },
-      { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
-    ]
-  },
-  {
-    id: 's5', tag: 'S5', titre: 'Séance 5', sous: 'Chorégraphie inventée – bloc 2',
-    objectif: "Créer un 2e bloc de 32 temps et répéter l'enchaînement complet ; commencer à jouer sur mes paramètres.",
-    themeMode: 'projet',
-    sections: [
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: COLS_REP },
-      { t: 'chore', bloc: 'b4', l: 'Écrire mon bloc inventé n° 2' },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar en fin de séance' }] },
-      { t: 'params', k: 'par', l: "Paramètres utilisés aujourd'hui" },
-      { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
-    ]
-  },
-  {
-    id: 's6', tag: 'S6', titre: 'Séance 6', sous: 'Fin de la chorégraphie + 1re évaluation blanche',
-    objectif: "Terminer la chorégraphie inventée, répéter l'enchaînement complet et tester ma séquence d'entraînement.",
-    themeMode: 'projet',
-    sections: [
-      { t: 'sequence', k: 'seq', l: "Ma séquence d'entraînement prévue" },
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: COLS_SERIE },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar en fin de séance' }] },
-      { t: 'ouinon', k: 'modif', l: 'Je modifie ma séquence ?' },
-      { t: 'texte', k: 'modifTxt', l: 'Si oui, quoi et pourquoi ?' }
-    ]
-  },
-  {
-    id: 's7', tag: 'S7', titre: 'Séance 7', sous: '2e évaluation blanche',
-    objectif: "Réaliser l'épreuve en conditions réelles, avec mon partenaire-coach, et fixer ma séquence définitive.",
-    themeMode: 'projet',
-    sections: [
-      { t: 'sequence', k: 'seq', l: "Ma séquence d'entraînement (version définitive)", copyFrom: 's6' },
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: COLS_SERIE },
-      { t: 'radars', items: [{ k: 'ra', l: 'Radar en fin de séance' }] },
-      { t: 'texte', k: 'coach', l: 'Conseil de mon coach' },
-      { t: 'texte', k: 'modifs', l: 'Dernières modifications' }
     ]
   },
   {
@@ -639,7 +567,7 @@ function radarSVG(vals, cmp) {
 (function () {
   'use strict';
   const STORE_KEY = 'carnetStep1e.v1';
-  const CODES = {"d0431c16": "s1", "b2a9f790": "s2", "37914ca1": "s3", "13ccebb0": "s4", "a5a2a117": "s5", "b501ebd4": "s6", "1a0456df": "s7", "4f7a54cf": "ep", "0ae07055": "bi"};
+  const CODES = {"d0431c16": "s1", "4f7a54cf": "ep", "0ae07055": "bi"};
   const $ = (s, r = document) => r.querySelector(s);
   const viewEl = $('#view');
   let storageOK = true;
@@ -681,7 +609,7 @@ function radarSVG(vals, cmp) {
 
   const isEmpty = () => !filled(S.profil.prenom) && !filled(S.profil.nom) && !Object.keys(S.unlocked || {}).length && !filled(S.fc.repos);
   const fid = p => 'f-' + p.replace(/[^a-zA-Z0-9]/g, '-');
-  const isUnlocked = id => !!(S.unlocked && S.unlocked[id]);
+  const isUnlocked = id => !!((S.unlocked && S.unlocked[id]) || (unitById(id) || {}).auto); // auto : séance visible dès sa mise en ligne
 
   /* ---------- petits éléments d'interface ---------- */
   function toast(msg, ms = 2600) {
@@ -860,7 +788,7 @@ function radarSVG(vals, cmp) {
 
   /* ---------- vue : liste des séances ---------- */
   function renderSeances() {
-    const welcome = isEmpty() ? `<section class="welcome"><h2>Bienvenue dans ton carnet</h2><p>Commence par remplir « Moi » : fille ou garçon, ton âge et ta FC de repos suffisent pour calculer tes zones d’entraînement. Les séances se débloquent avec le QR code projeté en début de cours.</p><div class="btns"><button class="btn primary" data-go="moi">Remplir mon profil</button><button class="btn alt" data-act="demo">Voir l’exemple de Léa</button></div></section>` : '';
+    const welcome = isEmpty() ? `<section class="welcome"><h2>Bienvenue dans ton carnet</h2><p>Commence par remplir « Moi » : fille ou garçon, ton âge et ta FC de repos suffisent pour calculer tes zones d’entraînement. Tes séances apparaissent ici au fil du cycle.</p><div class="btns"><button class="btn primary" data-go="moi">Remplir mon profil</button><button class="btn alt" data-act="demo">Voir l’exemple de Léa</button></div></section>` : '';
     const items = UNITS.filter(u => isUnlocked(u.id)).map(u => {
       const open = isUnlocked(u.id), f = open ? unitFields(S, u) : null;
       const right = open ? `<span class="prog"><span>${f.pct} %</span><span class="bar"><i style="width:${f.pct}%"></i></span></span>` : ICON_LOCK;
@@ -868,12 +796,8 @@ function radarSVG(vals, cmp) {
     }).join('');
     return `<header class="page-h"><p class="eyebrow">Carnet d’entraînement · CA5</p><h1>Step – Classe de 1re</h1></header>
       <div data-calc="storage"></div>
-      <div class="stack">${welcome}
-      <section class="card unlock" aria-label="Débloquer une séance">
-        <button class="btn primary big" data-act="scan">${ICON_QR} Scanner le QR de la séance</button>
-        <form class="code-row" data-form="code"><label for="code-main">ou tape le code écrit sous le QR</label><div><input id="code-main" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. BASIC-47"><button class="btn" type="submit">Valider</button></div></form>
-      </section></div>
-      <h2 class="h2">Mes séances</h2>${items ? `<ol class="units">${items}</ol>` : '<p class="note">Aucune séance pour l’instant. Scanne le QR code projeté en début de cours : ta séance apparaîtra ici.</p>'}${welcome || (S.meta && S.meta.demo) ? '' : '<div class="btns" style="margin-top:14px"><button class="btn" data-act="demo">Voir l’exemple de Léa</button></div>'}`;
+      <div class="stack">${welcome}</div>
+      <h2 class="h2">Mes séances</h2>${items ? `<ol class="units">${items}</ol>` : '<p class="note">Aucune séance pour l’instant : elles apparaîtront ici au fil du cycle.</p>'}${welcome || (S.meta && S.meta.demo) ? '' : '<div class="btns" style="margin-top:14px"><button class="btn" data-act="demo">Voir l’exemple de Léa</button></div>'}`;
   }
 
   /* ---------- vue : une séance ---------- */
@@ -927,7 +851,7 @@ function radarSVG(vals, cmp) {
     },
     sequence: (u, s) => {
       const p = `seances.${u.id}.${s.k}`, th = u.themeMode === 'aucun' ? 'projet' : 'u:' + u.id;
-      const copy = s.copyFrom ? `<div data-calc="seqcopy" data-p="${p}" data-from="seances.${s.copyFrom}.seq" data-fl="${esc(unitById(s.copyFrom).titre.toLowerCase())}" style="margin-bottom:10px"></div>` : '';
+      const copy = s.copyFrom ? `<div data-calc="seqcopy" data-p="${p}" data-from="seances.${s.copyFrom}.seq" data-fl="${esc((unitById(s.copyFrom) || { titre: 'séance précédente' }).titre.toLowerCase())}" style="margin-bottom:10px"></div>` : '';
       const rows = [0, 1, 2, 3, 4, 5].map(i => `<div class="seq-row"><span class="seq-n">${i + 1}</span><input type="number" inputmode="decimal" min="0" max="30" step="0.5" placeholder="—" data-b="${p}.${i}.eff" aria-label="Série ${i + 1} : durée d’effort en minutes"><input type="number" inputmode="decimal" min="0" max="10" step="0.5" placeholder="—" data-b="${p}.${i}.rec" aria-label="Série ${i + 1} : durée de récupération en minutes"><input type="text" class="seq-par" placeholder="Paramètres (hauteur, BPM, bras…)" data-b="${p}.${i}.par" aria-label="Série ${i + 1} : paramètres"></div>`).join('');
       return `<h2 class="h2">${esc(s.l)}</h2>${copy}<div class="seq"><div class="seq-head"><span>Série</span><span>Effort (min)</span><span>Récup (min)</span></div>${rows}</div><div class="seq-sum" data-calc="vol" data-p="${p}" data-th="${th}"></div>`;
     },
@@ -1263,12 +1187,9 @@ function radarSVG(vals, cmp) {
     d.fc = { repos: '65' };
     d.meta.demo = true;
     d.projet = { mobiles: ['Entretenir ma santé, me sentir mieux', 'Me détendre, gérer mon stress'], theme: '2', modalite: 'groupe', justif: 'Je veux tenir un effort longtemps sans m’épuiser, pour le hand. Au thème 2 j’étais essoufflée mais je pouvais dire une phrase courte : c’est là que je me suis sentie le mieux.' };
-    d.unlocked = { s1: true, s2: true, s3: true, s4: true };
+    d.unlocked = { s1: true };
     d.seances = {
-      s1: { date: '2026-11-05', theme: '2', r: { a: { fc: '68', rpe: '0' }, b: { fc: '128', rpe: '3' }, c: { fc: '161', rpe: '6' } }, ra: { ess: '3', plai: '7', conc: '8', rpe: '3', chal: '2', fat: '2' }, rb: { ess: '6', plai: '6', conc: '7', rpe: '6', chal: '5', fat: '5' }, retiens: 'Je mets environ 5 min pour entrer dans ma zone. Les blocs imposés me demandent beaucoup de concentration au début.' },
-      s2: { date: '2026-11-12', r1: { a: { fc: '168', rpe: '6' }, b: { fc: '178', rpe: '8' }, c: { fc: '181', rpe: '8' } }, r2: { a: { fc: '159', rpe: '5' }, b: { fc: '166', rpe: '6' }, c: { fc: '171', rpe: '7' } }, ra: { ess: '8', plai: '5', conc: '6', rpe: '8', chal: '7', fat: '8' }, rb: { ess: '6', plai: '7', conc: '6', rpe: '6', chal: '6', fat: '6' }, param: 'hauteur' },
-      s3: { date: '2026-11-19', r: { a: { fc: '124', rpe: '2' }, b: { fc: '138', rpe: '3' }, c: { fc: '146', rpe: '4' } }, ra: { ess: '2', plai: '6', conc: '5', rpe: '2', chal: '2', fat: '2' }, rb: { ess: '4', plai: '6', conc: '5', rpe: '4', chal: '4', fat: '3' } },
-      s4: { date: '2026-11-26', r: { a: { fc: '150', rpe: '4' } } }
+      s1: { date: '2026-11-05', theme: '2', r: { a: { fc: '68', rpe: '0' }, b: { fc: '128', rpe: '3' }, c: { fc: '161', rpe: '6' } }, ra: { ess: '3', plai: '7', conc: '8', rpe: '3', chal: '2', fat: '2' }, rb: { ess: '6', plai: '6', conc: '7', rpe: '6', chal: '5', fat: '5' }, retiens: 'Je mets environ 5 min pour entrer dans ma zone. Les blocs imposés me demandent beaucoup de concentration au début.' }
     };
     d.chore = { b3: { l: [{ pas: 'V-step', pied: 'D' }, { pas: 'Knee up / genou', pied: 'G' }, { pas: 'Traversée', pied: 'D', note: '+ ½ tour' }, {}], complexe: true } };
     d.obs = [{ partenaire: 'Sarah', date: '2026-11-19', theme: '3', bas: '135', haut: '153', series: [{ fc: '138', rpe: '3', pied: true, dos: true, desc: false, ench: true }, { fc: '156', rpe: '5', pied: true, dos: false, desc: true, ench: true }], conseil: 'En série 2 tu dépasses ta zone : garde les bras bas sur le V-step et pense à la descente amortie.' }];
@@ -1288,7 +1209,7 @@ function radarSVG(vals, cmp) {
     demo: async () => {
       if (!isEmpty() && !(S.meta && S.meta.demo) && !(await ask('Voir l’exemple de Léa ? Ton carnet est mis de côté et revient dès que tu quittes l’exemple.', 'Voir l’exemple'))) return;
       const avant = S.meta && S.meta.demo ? S.meta.avant : (isEmpty() ? null : S);
-      S = demoLea(); if (avant) S.meta.avant = avant; writeNow(); toast('Exemple de Léa chargé : séances 1 à 4 débloquées'); go('seances');
+      S = demoLea(); if (avant) S.meta.avant = avant; writeNow(); toast('Exemple de Léa chargé'); go('seances');
     },
     lockAFL: async () => {
       const r = REPARTITIONS.find(x => x.k === S.profil.repartition);
