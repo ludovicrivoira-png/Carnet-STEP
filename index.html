@@ -350,7 +350,7 @@ const MOBILES = [
   'Me détendre, gérer mon stress'
 ];
 
-const PAS = ['Basic', 'Run', 'V-step', 'Traversée', 'Knee up / genou', 'Jazz square', 'Tap', 'Mambo', 'L-step', 'Cheval', 'Lunge (fente)', 'Talon-fesse', 'Autre'];
+const PAS = ['Basic', 'Run', 'V-step', 'Traversée', 'Knee up / genou', 'Kick', 'Jazz square', 'Tap', 'Tap-up', 'Mambo', 'L-step', 'A-step', 'Cheval', 'Lunge (fente)', 'Talon-fesse', 'Autre'];
 
 const REPARTITIONS = [
   { k: '4-4', l: 'AFL2 : 4 pts / AFL3 : 4 pts' },
@@ -884,12 +884,13 @@ function radarSVG(vals, cmp) {
     </tbody></table></div>`;
 
   /* ---------- vue : chorégraphie ---------- */
+  // [temps, pas, pied de départ, durée]
   const IMPOSES = [
-    { n: 1, l: [['1-4', 'BASIC (D)'], ['5-8', 'RUN (D)'], ['1-8', 'LUNGE (D) – fentes'], ['1-4', '½ TRAVERSÉE (D) – sans retour'], ['5-8', 'JAZZ SQUARE (D) – pas croisé'], ['1-8', 'CHEVAL EN SAUTANT (D) + ½ TOUR']] },
-    { n: 2, l: [['1-8', 'L-STEP GENOUX (D)'], ['1-4', 'TALON-FESSE (G)'], ['5-8 / 1-4', '3 × GENOU – TAP – GENOU (D)'], ['5-8 / 1-4', 'MAMBO TRAVERSÉE (G) : mambo (G) + traversée (G) sur un pied en cloche'], ['5-8', 'BASIC (D)']] }
+    { n: 1, l: [['1-4', 'Basic', 'D', '4 temps'], ['5-8', 'Genoux', 'D', '4 temps'], ['9-12', 'Basic', 'G', '4 temps'], ['13-16', 'Kick', 'G', '4 temps'], ['17-24', 'Traversée', 'D', '8 temps'], ['25-32', '3 genoux', 'D', '8 temps']] },
+    { n: 2, l: [['1-4', 'Run', 'G', '4 temps'], ['5-8', 'V-step', 'G', '4 temps'], ['9-16', 'L-step (G/D/G/D/D/G/D/G)', 'G', '8 temps'], ['17-24', 'L-step (D/G/D/G/G/D/G/D)', 'D', '8 temps'], ['25-28', 'A-step', 'G', '4 temps'], ['29-32', 'Tap-up', 'G', '4 temps']] }
   ];
   function renderChore() {
-    const imp = IMPOSES.map(b => `<h3 class="h3" style="margin-top:14px">Bloc ${b.n} <small>imposé</small></h3><div class="tbl-wrap"><table><thead><tr><th>Temps</th><th>Pas</th></tr></thead><tbody>${b.l.map(r => `<tr><td class="tps">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`).join('');
+    const imp = IMPOSES.map(b => `<h3 class="h3" style="margin-top:14px">Bloc ${b.n} <small>imposé</small></h3><div class="tbl-wrap"><table><thead><tr><th>Temps</th><th>Pas</th><th>Pied</th><th>Durée</th></tr></thead><tbody>${b.l.map(r => `<tr><td class="tps">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td style="white-space:nowrap">${r[3]}</td></tr>`).join('')}</tbody></table></div>`).join('');
     const inv = [['b3', 'Bloc 3', ''], ['b4', 'Bloc 4', ''], ['b5', 'Bloc 5', 'option']].map(([k, t, opt]) => {
       const p = 'chore.' + k;
       const lines = [0, 1, 2, 3].map(i => {
@@ -994,7 +995,7 @@ function radarSVG(vals, cmp) {
       <p class="callout">Je reprends quand ma FC est redescendue vers 110-120 puls/min (FC de reprise).</p></div>`,
     parametres: `<div class="cols2"><div class="card"><h3 class="h3">Paramètres énergétiques (intensité)</h3><ul style="margin:0;padding-left:20px"><li>Hauteur du step (1 à 3 rehausses)</li><li>Tempo de la musique (130 à 145 BPM)</li><li>Bras au-dessus des épaules</li><li>Impulsions / sursauts contrôlés</li><li>Lests légers aux poignets (≤ 1 kg, jamais aux chevilles)</li><li>Éléments à côté du step (8 temps maximum)</li><li>Durée des séries, nombre de séries, temps de récupération</li></ul></div>
       <div class="card"><h3 class="h3">Paramètres biomécaniques (complexité)</h3><ul style="margin:0;padding-left:20px"><li>Pas complexes : pas de base + rotation, saut, changement de direction ou croisement</li><li>Dissociation bras / jambes</li><li>Changements d’orientation sur le step</li><li>Trajets marqués (traversées, en L, en V)</li><li>Vitesse d’exécution, contretemps</li><li>Investir côté droit et côté gauche de façon équilibrée</li></ul></div></div>
-      <h2 class="h2">Lexique des pas</h2><div class="card lex">${[['Basic', 'Montée D-G, descente D-G (4 temps)'], ['Run', 'Montée en course légère, sans bruit'], ['V-step', 'Montée pieds écartés en V, descente pieds serrés'], ['Traversée', 'Passage d’un côté à l’autre du step'], ['Knee up / genou', 'Montée, genou levé, descente'], ['Jazz square', 'Pas croisé en carré (4 temps)'], ['Tap', 'Pointe du pied posée sans transfert de poids'], ['Mambo', 'Pied avant – retour – pied arrière – retour'], ['L-step', 'Montée de face, descente sur le côté (trajet en L)'], ['Cheval (chevauché)', 'Step entre les jambes, montée/descente latérale'], ['Lunge (fente)', 'Depuis le step, jambe tendue vers l’arrière, pointe au sol'], ['Talon-fesse', 'Montée, talon vers la fesse, descente']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
+      <h2 class="h2">Lexique des pas</h2><div class="card lex">${[['Basic', 'Montée D-G, descente D-G (4 temps)'], ['Run', 'Montée en course légère, sans bruit'], ['V-step', 'Montée pieds écartés en V, descente pieds serrés'], ['Traversée', 'Passage d’un côté à l’autre du step'], ['Knee up / genou', 'Montée, genou levé, descente'], ['Kick', 'Montée, jambe libre lancée vers l’avant (coup de pied contrôlé), descente'], ['Jazz square', 'Pas croisé en carré (4 temps)'], ['Tap', 'Pointe du pied posée sans transfert de poids'], ['Tap-up', 'Montée sur un pied, l’autre pointe vient taper le step sans appui, descente'], ['Mambo', 'Pied avant – retour – pied arrière – retour'], ['L-step', 'Montée de face, descente sur le côté (trajet en L)'], ['A-step', 'Montée par un bout du step vers le centre, descente par l’autre bout (trajet en A)'], ['Cheval (chevauché)', 'Step entre les jambes, montée/descente latérale'], ['Lunge (fente)', 'Depuis le step, jambe tendue vers l’arrière, pointe au sol'], ['Talon-fesse', 'Montée, talon vers la fesse, descente']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
       <p class="note">(D) = départ pied droit ; (G) = départ pied gauche. Un bloc = 32 temps (4 × 8 temps).</p>`,
     outils: `<h2 class="h2" style="margin-top:0">L’échelle de difficulté perçue (RPE, Borg CR10)</h2><div class="borg">${BORG.map((b, i) => `<div><b class="r${i}">${i}</b><span>${b[0]}</span></div>`).join('')}</div><p class="note">À la fin de chaque série, je donne une note de 0 à 10 à la difficulté globale de l’effort.</p>
       <h2 class="h2">Le test de la parole</h2><div class="stack"><div class="consigne t3" style="margin:0">Je parle facilement → intensité trop basse : j’accélère</div><div class="consigne t2" style="margin:0">Je dis une phrase courte → thème 2</div><div class="consigne t1" style="margin:0">Quelques mots seulement → thème 1</div></div>
