@@ -77,6 +77,9 @@ small { font-size: .82em; color: var(--muted); font-weight: 500; }
 .mv p { margin: 0; }
 .zone-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; }
 .zpill { font-weight: 700; font-variant-numeric: tabular-nums; padding: 2px 9px; border-radius: 99px; font-size: 14px; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cible { border-left: 5px solid var(--t2); } .cible.t1 { border-left-color: var(--t1); }
+.cible-fc { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 2px 0; }
 .zpill.t1 { background: var(--t1-bg); color: var(--t1); } .zpill.t2 { background: var(--t2-bg); color: var(--t2); } .zpill.t3 { background: var(--t3-bg); color: var(--t3); }
 
 /* Champs */
@@ -370,18 +373,19 @@ const COLS_SERIE = [
 /* themeMode : 'libre' (l'élève choisit), 'projet' (thème de son projet par défaut), 'fixe' (imposé par section), 'aucun' */
 const UNITS = [
   {
-    id: 's1', tag: 'S1', auto: true, titre: 'Séance 1', sous: 'Apprentissage des blocs 1 et 2 + découverte du thème 2',
+    id: 's1', tag: 'S1', auto: true, date: '2026-12-03', titre: 'Séance 1', sous: 'Apprentissage des blocs 1 et 2 + découverte du thème 2',
     objectif: 'Apprendre les blocs imposés 1 et 2 et découvrir le thème 2 – long et soutenu.',
     themeMode: 'fixe', themesFixes: [2],
     sections: [
       { t: 'consigne', theme: 2, txt: 'Thème 2 – Long et soutenu : 3 × 7 min sur les blocs 1 et 2, récupération 4 min. Je cherche à rester dans ma zone (70 à 85 % de ma FCR), je peux encore dire une phrase courte. À la fin de chaque série : je relève ma FC tout de suite, puis je remplis mon radar.' },
+      { t: 'cible', theme: 2, titre: 'Ma fourchette cible avant la série 1' },
       { t: 'releves', k: 'r', theme: 2, titre: 'Série 1 – ma FC en fin de série', cols: [{ k: 'a', l: 'Tout de suite après les 7 min' }] },
       { t: 'radars', items: [{ k: 'ra', l: 'Série 1 – mes ressentis' }] },
       { t: 'releves', k: 'r', theme: 2, titre: 'Série 2 – ma FC en fin de série', cols: [{ k: 'b', l: 'Tout de suite après les 7 min' }] },
       { t: 'radars', items: [{ k: 'rb', l: 'Série 2 – mes ressentis', cmp: 'ra', cmpl: 'série 1' }] },
       { t: 'releves', k: 'r', theme: 2, titre: 'Série 3 – ma FC en fin de série', cols: [{ k: 'c', l: 'Tout de suite après les 7 min' }] },
       { t: 'radars', items: [{ k: 'rc', l: 'Série 3 – mes ressentis', cmp: 'rb', cmpl: 'série 2' }] },
-      { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
+      { t: 'bilan', k: 'bilan', questions: ['Combien de fois ai-je atteint ma fourchette cible (sur les 3 séries) ?', 'Si j’ai réussi : comment est-ce que j’ai fait ?', 'Si je n’ai pas réussi : pourquoi ?', 'Quel problème ai-je rencontré ?', 'Si on refaisait la même séance : sur quels paramètres de l’entraînement pourrais-je jouer pour atteindre l’objectif (tempo, saut, hauteur, lest aux jambes, bras, amplitude des mouvements) ?'] }
     ]
   }
 ];
@@ -468,7 +472,7 @@ function unitFields(d, u) {
   for (const sec of u.sections) {
     if (sec.t === 'releves') for (const c of sec.cols) { add(s[sec.k]?.[c.k]?.fc); if (!sec.noRpe) add(s[sec.k]?.[c.k]?.rpe); }
     else if (sec.t === 'radars') for (const r of sec.items) for (const a of RADAR_AXES) add(s[r.k]?.[a.k]);
-    else if (sec.t === 'texte' || sec.t === 'choix' || sec.t === 'ouinon') add(s[sec.k]);
+    else if (sec.t === 'texte' || sec.t === 'bilan' || sec.t === 'choix' || sec.t === 'ouinon') add(s[sec.k]);
     else if (sec.t === 'sequence') add(seqStats(s[sec.k]).n ? 'x' : '');
     else if (sec.t === 'monchoix') { add(d?.projet?.theme); add(d?.projet?.modalite); add(d?.projet?.justif); }
     else if (sec.t === 'dates') { add(s.dateEpreuve); add(s.renduPapier); add(s.renduENT); }
@@ -655,6 +659,11 @@ function radarSVG(vals, cmp) {
   const CALC = {
     fc: el => chipFC(fcStatus(S, resolveTheme(el.dataset.th), getP(S, el.dataset.p))),
     zone: el => `<div class="zone-line">${zoneLine(resolveTheme(el.dataset.th))}</div>`,
+    cible: el => {
+      const th = +el.dataset.th, T = THEMES[th], z = zoneFor(S, th), c = fcCalc(S);
+      if (!z) return `<p style="margin:0">Complète « Moi » (fille ou garçon, âge, FC de repos) pour afficher ta fourchette.</p><div class="btns" style="margin-top:8px"><button class="btn" data-go="moi">Aller dans « Moi »</button></div>`;
+      return `<p class="cible-fc">${z.bas} à ${z.haut} puls/min</p><p class="note" style="margin:0">Thème ${th} – ${T.nom} : ${Math.round(T.pmin * 100)} à ${Math.round(T.pmax * 100)} % de ta FCR · RPE visé ${T.rpe}. Calculée avec tes données de « Moi » : FC de repos ${c.repos}, FC max ${c.fcmax}.</p>`;
+    },
     radar: el => {
       const vals = getP(S, el.dataset.p);
       let cmp = null, cl = '';
@@ -800,6 +809,7 @@ function radarSVG(vals, cmp) {
     const u = unitById(id);
     if (!u || !isUnlocked(id)) { view = { tab: 'seances', sub: null }; return renderSeances(); }
     const base = 'seances.' + id;
+    if (u.date && !filled(getP(S, base + '.date'))) { setP(S, base + '.date', u.date); save(); } // date prévue par l'enseignant
     let meta = '';
     if (u.objectif) meta += `<div class="mrow obj"><span class="mk">Objectif</span><div class="mv"><p>${esc(u.objectif)}</p></div></div>`;
     if (u.themeMode !== 'aucun' && !u.noDate) meta += `<div class="mrow"><label class="mk" for="${fid(base + '.date')}">Date</label><div class="mv"><input type="date" id="${fid(base + '.date')}" data-b="${base}.date"></div></div>`;
@@ -820,6 +830,8 @@ function radarSVG(vals, cmp) {
   }
   const SECTION = {
     consigne: (u, s) => `<div class="consigne t${s.theme}">${esc(s.txt)}</div>`,
+    bilan: (u, s) => { const p = `seances.${u.id}.${s.k}`; return `<h2 class="h2" style="font-size:24px">Bilan de séance</h2><div class="consigne" style="margin-bottom:10px"><p style="margin:0 0 6px"><b>Objectif :</b> analyser la séance que je viens de réaliser pour comprendre ce qui a fonctionné, ce qui a moins bien marché, et comment progresser. Pour m’aider, je peux répondre à ces questions :</p><ul style="margin:0;padding-left:20px">${s.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul></div><label class="sr-only" for="${fid(p)}">Mon bilan de séance</label><textarea id="${fid(p)}" rows="8" data-b="${p}" placeholder="J’ai atteint ma fourchette … fois sur 3. …"></textarea>`; },
+    cible: (u, s) => `<h2 class="h2">🎯 ${esc(s.titre || 'Ma fourchette cible')}</h2><div class="card cible t${s.theme}"><div data-calc="cible" data-th="${s.theme}"></div></div>`,
     releves: (u, s) => {
       const base = `seances.${u.id}.${s.k}`, th = s.theme ? String(s.theme) : 'u:' + u.id;
       return `<h2 class="h2">${esc(s.titre || 'Mes relevés')}</h2><div class="rel-grid">${s.cols.map(c => {
@@ -980,7 +992,7 @@ function radarSVG(vals, cmp) {
       [3, 'Endurance fondamentale : entretenir sa santé, mieux récupérer', '2 à 4 séries, récupération jusqu’à 5 min', '2 × 12 min / récup 4 min', 'Respiration aisée, sensation de bien-être']
     ].filter(([n]) => THEMES_ACTIFS.includes(n)).map(([n, dev, org, ex, res]) => { const T = THEMES[n]; return `<div class="theme-card t${n}"><h3>Thème ${n} – ${T.nom}</h3><dl class="kv"><dt>Je développe</dt><dd>${dev}</dd><dt>Intensité</dt><dd>${Math.round(T.pmin * 100)} à ${Math.round(T.pmax * 100)} % FCR</dd><dt>RPE visé</dt><dd>${T.rpe}</dd><dt>Test de la parole</dt><dd>${T.parole}</dd><dt>Volume total</dt><dd>${T.vol[0]} à ${T.vol[1]} min (repère FCA)</dd><dt>Organisation</dt><dd>${org}</dd><dt>Exemple</dt><dd>${ex}</dd><dt>Ressentis</dt><dd>${res}</dd></dl></div>`; }).join('')}
       <p class="callout">Je reprends quand ma FC est redescendue vers 110-120 puls/min (FC de reprise).</p></div>`,
-    parametres: `<div class="cols2"><div class="card"><h3 class="h3">Paramètres énergétiques (intensité)</h3><ul style="margin:0;padding-left:20px"><li>Hauteur du step (1 à 3 rehausses)</li><li>Tempo de la musique (130 à 145 BPM)</li><li>Bras au-dessus des épaules</li><li>Impulsions / sursauts contrôlés</li><li>Lests légers aux poignets (≤ 1 kg, jamais aux chevilles)</li><li>Éléments à côté du step (8 temps maximum)</li><li>Durée des séries, nombre de séries, temps de récupération</li></ul></div>
+    parametres: `<div class="cols2"><div class="card"><h3 class="h3">Paramètres énergétiques (intensité)</h3><ul style="margin:0;padding-left:20px"><li>Hauteur du step (1 à 3 rehausses)</li><li>Tempo de la musique (130 à 145 BPM)</li><li>Bras au-dessus des épaules</li><li>Impulsions / sursauts contrôlés</li><li>Lests légers aux poignets ou aux jambes (≤ 1 kg)</li><li>Éléments à côté du step (8 temps maximum)</li><li>Durée des séries, nombre de séries, temps de récupération</li></ul></div>
       <div class="card"><h3 class="h3">Paramètres biomécaniques (complexité)</h3><ul style="margin:0;padding-left:20px"><li>Pas complexes : pas de base + rotation, saut, changement de direction ou croisement</li><li>Dissociation bras / jambes</li><li>Changements d’orientation sur le step</li><li>Trajets marqués (traversées, en L, en V)</li><li>Vitesse d’exécution, contretemps</li><li>Investir côté droit et côté gauche de façon équilibrée</li></ul></div></div>
       <h2 class="h2">Lexique des pas</h2><div class="card lex">${[['Basic', 'Montée D-G, descente D-G (4 temps)'], ['Run', 'Montée en course légère, sans bruit'], ['V-step', 'Montée pieds écartés en V, descente pieds serrés'], ['Traversée', 'Passage d’un côté à l’autre du step'], ['Knee up / genou', 'Montée, genou levé, descente'], ['Kick', 'Montée, jambe libre lancée vers l’avant (coup de pied contrôlé), descente'], ['Jazz square', 'Pas croisé en carré (4 temps)'], ['Tap', 'Pointe du pied posée sans transfert de poids'], ['Tap-up', 'Montée sur un pied, l’autre pointe vient taper le step sans appui, descente'], ['Mambo', 'Pied avant – retour – pied arrière – retour'], ['L-step', 'Montée de face, descente sur le côté (trajet en L)'], ['A-step', 'Montée par un bout du step vers le centre, descente par l’autre bout (trajet en A)'], ['Cheval (chevauché)', 'Step entre les jambes, montée/descente latérale'], ['Lunge (fente)', 'Depuis le step, jambe tendue vers l’arrière, pointe au sol'], ['Talon-fesse', 'Montée, talon vers la fesse, descente']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
       <p class="note">(D) = départ pied droit ; (G) = départ pied gauche. Un bloc = 32 temps (4 × 8 temps).</p>`,
@@ -1178,7 +1190,7 @@ function radarSVG(vals, cmp) {
     d.projet = { mobiles: ['Entretenir ma santé, me sentir mieux', 'Me détendre, gérer mon stress'], theme: '2', modalite: 'groupe', justif: 'Je veux tenir un effort longtemps sans m’épuiser, pour le hand. Au thème 2 j’étais essoufflée mais je pouvais dire une phrase courte : c’est là que je me suis sentie le mieux.' };
     d.unlocked = { s1: true };
     d.seances = {
-      s1: { date: '2026-12-03', r: { a: { fc: '172', rpe: '5' }, b: { fc: '181', rpe: '6' }, c: { fc: '186', rpe: '7' } }, ra: { ess: '5', conc: '8', chal: '4', fat: '4' }, rb: { ess: '6', conc: '7', chal: '5', fat: '5' }, rc: { ess: '7', conc: '6', chal: '6', fat: '6' }, retiens: 'Je reste dans ma zone sur les 3 séries mais je monte vers le haut à la série 3. Les blocs imposés me demandent beaucoup de concentration au début.' }
+      s1: { date: '2026-12-03', r: { a: { fc: '172', rpe: '5' }, b: { fc: '181', rpe: '6' }, c: { fc: '186', rpe: '7' } }, ra: { ess: '5', conc: '8', chal: '4', fat: '4' }, rb: { ess: '6', conc: '7', chal: '5', fat: '5' }, rc: { ess: '7', conc: '6', chal: '6', fat: '6' }, bilan: 'J’ai atteint ma fourchette 3 fois sur 3. J’ai gardé un rythme régulier et j’ai levé les bras sur les blocs quand je sentais que ça devenait trop facile. À la série 3 j’étais tout en haut de ma zone (186) : je suis partie trop vite. Si on refaisait la séance, je partirais plus doucement sur la série 3 pour rester au milieu de ma zone.' }
     };
     d.chore = { b3: { l: [{ pas: 'V-step', pied: 'D' }, { pas: 'Knee up / genou', pied: 'G' }, { pas: 'Traversée', pied: 'D', note: '+ ½ tour' }, {}], complexe: true } };
     d.obs = [{ partenaire: 'Sarah', date: '2026-11-19', theme: '2', bas: '169', haut: '189', series: [{ fc: '174', rpe: '3', pied: true, dos: true, desc: false, ench: true }, { fc: '193', rpe: '7', pied: true, dos: false, desc: true, ench: true }], conseil: 'En série 2 tu dépasses ta zone : garde les bras bas sur le V-step et pense à la descente amortie.' }];
