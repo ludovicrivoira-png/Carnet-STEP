@@ -197,8 +197,7 @@ const UNITS = [
       { t: 'dates' },
       { t: 'phases' },
       { t: 'checklist', k: 'check' },
-      { t: 'sequence', k: 'seq', l: 'Ma séance prévue', copyFrom: 's7' },
-      { t: 'bareme' }
+      { t: 'sequence', k: 'seq', l: 'Ma séance prévue', copyFrom: 's7' }
     ]
   },
   {
@@ -222,7 +221,6 @@ const CHECKLIST = [
   { k: 'step', l: 'Step vérifié, rehausses prêtes, lests éventuels' },
   { k: 'seq', l: 'Séquence (durées) notée et connue' },
   { k: 'fc', l: 'FC repos et zone cible calculées', auto: 'fc' },
-  { k: 'afl', l: 'Choix AFL2 / AFL3 fait', auto: 'afl' },
   { k: 'chore', l: 'Chorégraphie mémorisée (D et G)' },
   { k: 'echauf', l: 'Échauffement préparé' }
 ];
@@ -445,17 +443,15 @@ function radarSVG(vals, cmp) {
   function renderClasse() {
     const rows = CLASSE.map((x, i) => {
       const d = x.d, p = d.profil || {}, st = stats(d), th = d.projet?.theme, z = th ? zoneFor(d, th) : null;
-      const rep = REPARTITIONS.find(r => r.k === p.repartition);
       const dots = UNITS.map(u => { const open = d.unlocked?.[u.id] || u.auto; const f = open ? unitFields(d, u).pct : 0; return `<span class="dot${open ? '' : ' lock'}" title="${esc(u.titre)} : ${open ? f + ' %' : 'verrouillée'}"><i style="height:${f}%"></i></span>`; }).join('');
       return `<tr class="row" data-detail="${i}" tabindex="0"><td class="name"><b>${esc((p.nom || '').toUpperCase())} ${esc(p.prenom || '')}</b><small>${esc(p.classe || '')}${p.groupe ? ' · gr. ' + esc(p.groupe) : ''}</small></td>
         <td>${th ? `<span class="zpill t${th}">T${th}${z ? ` · ${z.bas}–${z.haut}` : ''}</span>` : '<span class="muted">—</span>'}</td>
         <td><div class="dots">${dots}</div></td>
         <td class="num">${st.n ? `<span class="pct">${st.pct} %</span> <small>(${st.inZ}/${st.n})</small>` : '<span class="muted">—</span>'}${st.over ? ` <span class="chip over" title="Relevés au-delà de la FC max">⚠ ${st.over}</span>` : ''}</td>
         <td class="num">${(d.obs || []).length}</td>
-        <td class="num">${rep ? rep.k.replace('-', ' / ') + (p.repartitionLock ? ' 🔒' : '') : '<span class="muted">—</span>'}</td>
         <td class="num"><small>${x.at ? new Date(x.at).toLocaleDateString('fr-FR') : '—'}</small></td></tr>`;
     }).join('');
-    const table = CLASSE.length ? `<div class="tbl-wrap"><table><thead><tr><th>Élève</th><th>Thème · zone</th><th>Séances S1→Bilan</th><th>Relevés dans la zone</th><th>Obs.</th><th>AFL2 / AFL3</th><th>Export</th></tr></thead><tbody>${rows}</tbody></table></div>
+    const table = CLASSE.length ? `<div class="tbl-wrap"><table><thead><tr><th>Élève</th><th>Thème · zone</th><th>Séances S1→Bilan</th><th>Relevés dans la zone</th><th>Obs.</th><th>Export</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="legend-dots"><span class="dots"><span class="dot"><i style="height:60%"></i></span></span> séance ouverte, hauteur = remplissage <span class="dots"><span class="dot lock"></span></span> verrouillée <span>⚠ relevés au-delà de la FC max</span></div>
       <div class="btns" style="margin-top:14px"><button class="btn primary" data-act="csvSynth">Exporter la synthèse (CSV)</button><button class="btn" data-act="csvRel">Exporter tous les relevés (CSV)</button><button class="btn danger" data-act="clear">Vider la liste</button></div>` : '';
     return `<section class="drop" id="drop"><h2 class="h3">Importer les carnets des élèves</h2><p style="margin:0">Récupère sur EcoleDirecte les fichiers <b>.json</b> déposés par les élèves, puis sélectionne-les tous d’un coup (ou glisse-les ici). Si un élève dépose deux fois, la version la plus récente est gardée.</p>
@@ -472,9 +468,8 @@ function radarSVG(vals, cmp) {
   function renderDetail(i) {
     const x = CLASSE[i]; if (!x) { detail = null; return renderClasse(); }
     const d = x.d, p = d.profil || {}, c = fcCalc(d), th = d.projet?.theme;
-    const rep = REPARTITIONS.find(r => r.k === p.repartition);
     let html = `<button class="back" data-back>‹ Ma classe</button>
-      <header class="band"><h2>${esc((p.nom || '').toUpperCase())} ${esc(p.prenom || '')}</h2><p>${esc(p.classe || '')}${p.groupe ? ' · groupe ' + esc(p.groupe) : ''}${p.age ? ' · ' + esc(p.age) + ' ans' : ''}</p></header>
+      <header class="band"><h2>${esc((p.nom || '').toUpperCase())} ${esc(p.prenom || '')}</h2><p>${p.verrou ? '🔒 ' : ''}${esc(p.classe || '')}${p.groupe ? ' · groupe ' + esc(p.groupe) : ''}${p.age ? ' · ' + esc(p.age) + ' ans' : ''}</p></header>
       <div class="grid2" style="margin-top:12px">
         <div class="card"><h3 class="h3">Fréquence cardiaque</h3><dl class="kv">
           <dt>FC repos</dt><dd>${c.repos ? c.repos + ' puls/min' : '—'}</dd>
@@ -486,7 +481,6 @@ function radarSVG(vals, cmp) {
           <dt>Thème choisi</dt><dd>${th ? `Thème ${th} – ${THEMES[th].nom}` : '—'}</dd>
           <dt>Modalité</dt><dd>${d.projet?.modalite === 'groupe' ? 'en groupe' : d.projet?.modalite === 'seul' ? 'seul(e)' : '—'}</dd>
           <dt>Mobiles</dt><dd>${[...(d.projet?.mobiles || []), d.projet?.autre].filter(Boolean).map(esc).join('<br>') || '—'}</dd>
-          <dt>AFL2 / AFL3</dt><dd>${rep ? rep.l : '—'}${p.repartitionLock ? ` · 🔒 verrouillé le ${new Date(p.repartitionLock).toLocaleDateString('fr-FR')}` : (rep ? ' · non verrouillé' : '')}</dd>
           <dt>Hors EPS</dt><dd>${esc(p.pratique || '—')}</dd>
         </dl>${q('Justification du thème', d.projet?.justif)}</div>
       </div>`;
@@ -520,7 +514,7 @@ function radarSVG(vals, cmp) {
       html += body || '<p class="note">Rien de rempli pour l’instant.</p>';
     }
     // Chorégraphie
-    const blocs = ['b3', 'b4', 'b5'].map((k, j) => { const b = d.chore?.[k]; const l = (b?.l || []).filter(x => x && filled(x.pas)); return l.length ? `<div class="card"><div class="qlab" style="margin:0 0 4px">Bloc ${j + 3}${b.complexe ? ' · pas complexe ✓' : ''}</div>${l.map(x => `<div>1-8 · ${esc(x.pas)}${x.pied ? ' (' + esc(x.pied) + ')' : ''}${x.note ? ' – ' + esc(x.note) : ''}</div>`).join('')}</div>` : ''; }).join('');
+    const blocs = ['b3', 'b4'].map((k, j) => { const b = d.chore?.[k]; const l = (b?.l || []).filter(x => x && filled(x.pas)); return l.length ? `<div class="card"><div class="qlab" style="margin:0 0 4px">Bloc ${j + 3}${b.complexe ? ' · pas complexe ✓' : ''}</div>${l.map(x => `<div>1-8 · ${esc(x.pas)}${x.pied ? ' (' + esc(x.pied) + ')' : ''}${x.note ? ' – ' + esc(x.note) : ''}</div>`).join('')}</div>` : ''; }).join('');
     html += `<h3 class="h2">Chorégraphie inventée</h3>${blocs ? `<div class="radars">${blocs}</div>` : '<p class="note">Aucun bloc écrit.</p>'}`;
     // Observations
     const obs = (d.obs || []).map(o => {
@@ -534,10 +528,10 @@ function radarSVG(vals, cmp) {
   /* ---------- exports CSV ---------- */
   function csv(rows) { return '﻿' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n'); }
   function synthRows() {
-    const head = ['Nom', 'Prénom', 'Classe', 'Groupe', 'Âge', 'FC repos', 'FC max', 'Thème', 'Zone basse', 'Zone haute', 'Modalité', 'AFL2/AFL3', ...UNITS.map(u => u.tag + ' %'), 'Relevés', 'Dans la zone', '% dans la zone', '> FC max', 'Observations'];
+    const head = ['Nom', 'Prénom', 'Classe', 'Groupe', 'Âge', 'FC repos', 'FC max', 'Thème', 'Zone basse', 'Zone haute', 'Modalité', ...UNITS.map(u => u.tag + ' %'), 'Relevés', 'Dans la zone', '% dans la zone', '> FC max', 'Observations'];
     return [head, ...CLASSE.map(({ d }) => {
       const p = d.profil || {}, c = fcCalc(d), th = d.projet?.theme, z = th ? zoneFor(d, th) : null, st = stats(d);
-      return [p.nom, p.prenom, p.classe, p.groupe, p.age, c.repos, c.fcmax, th, z?.bas, z?.haut, d.projet?.modalite, p.repartition, ...UNITS.map(u => d.unlocked?.[u.id] || u.auto ? unitFields(d, u).pct : ''), st.n, st.inZ, st.pct, st.over, (d.obs || []).length];
+      return [p.nom, p.prenom, p.classe, p.groupe, p.age, c.repos, c.fcmax, th, z?.bas, z?.haut, d.projet?.modalite, ...UNITS.map(u => d.unlocked?.[u.id] || u.auto ? unitFields(d, u).pct : ''), st.n, st.inZ, st.pct, st.over, (d.obs || []).length];
     })];
   }
   function relRows() {
@@ -560,7 +554,7 @@ function radarSVG(vals, cmp) {
   function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
   function demoStudent(o) {
     const R = rnd(o.seed);
-    const d = { profil: { nom: o.nom, prenom: o.prenom, sexe: o.prenom === 'Kevin' ? 'G' : 'F', classe: '1re B', groupe: o.gr, age: String(o.age), pratique: o.pratique, repartition: o.rep }, fc: { repos: String(o.repos) }, projet: { mobiles: o.mobiles, theme: String(o.theme), modalite: o.mod, justif: o.justif }, unlocked: {}, seances: {}, chore: {}, obs: o.obs || [] };
+    const d = { profil: { nom: o.nom, prenom: o.prenom, sexe: o.prenom === 'Kevin' ? 'G' : 'F', classe: '1re B', groupe: o.gr, age: String(o.age), pratique: o.pratique }, fc: { repos: String(o.repos) }, projet: { mobiles: o.mobiles, theme: String(o.theme), modalite: o.mod, justif: o.justif }, unlocked: {}, seances: {}, chore: {}, obs: o.obs || [] };
     const c = fcCalc(d);
     const fcAt = (pct) => String(Math.round(c.repos + c.fcr * pct));
     const radar = (base) => Object.fromEntries(RADAR_AXES.map((a, i) => [a.k, String(Math.max(0, Math.min(10, Math.round(base[i] + (R() * 2 - 1)))))]));

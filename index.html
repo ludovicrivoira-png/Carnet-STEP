@@ -388,8 +388,7 @@ const UNITS = [
       { t: 'dates' },
       { t: 'phases' },
       { t: 'checklist', k: 'check' },
-      { t: 'sequence', k: 'seq', l: 'Ma séance prévue', copyFrom: 's7' },
-      { t: 'bareme' }
+      { t: 'sequence', k: 'seq', l: 'Ma séance prévue', copyFrom: 's7' }
     ]
   },
   {
@@ -413,7 +412,6 @@ const CHECKLIST = [
   { k: 'step', l: 'Step vérifié, rehausses prêtes, lests éventuels' },
   { k: 'seq', l: 'Séquence (durées) notée et connue' },
   { k: 'fc', l: 'FC repos et zone cible calculées', auto: 'fc' },
-  { k: 'afl', l: 'Choix AFL2 / AFL3 fait', auto: 'afl' },
   { k: 'chore', l: 'Chorégraphie mémorisée (D et G)' },
   { k: 'echauf', l: 'Échauffement préparé' }
 ];
@@ -535,7 +533,7 @@ function fnv(str) {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 function codeHash(code) { return fnv('STEP1E|' + normCode(code)); }
-const AFL_UNLOCK = '08d68eb0'; // code prof pour déverrouiller la répartition AFL
+const PROF_UNLOCK = '08d68eb0'; // code prof (PROF-9142) pour déverrouiller les données d'un élève
 
 /* ----- radar SVG ----- */
 function radarSVG(vals, cmp) {
@@ -611,6 +609,8 @@ function radarSVG(vals, cmp) {
 
   const isEmpty = () => !filled(S.profil.prenom) && !filled(S.profil.nom) && !Object.keys(S.unlocked || {}).length && !filled(S.fc.repos);
   const fid = p => 'f-' + p.replace(/[^a-zA-Z0-9]/g, '-');
+  // Verrou « Mes données » + « Ma fréquence cardiaque » (séance 1)
+  const isLockedPath = p => !!(S.profil && S.profil.verrou) && /^(profil|fc)\./.test(p);
   const isUnlocked = id => !!((S.unlocked && S.unlocked[id]) || (unitById(id) || {}).auto); // auto : séance visible dès sa mise en ligne
 
   /* ---------- petits éléments d'interface ---------- */
@@ -745,9 +745,11 @@ function radarSVG(vals, cmp) {
     });
     root.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(String(getP(S, b.dataset.set) ?? '') === b.dataset.val)));
     root.querySelectorAll('.rpe-strip').forEach(s => s.classList.toggle('has', !!s.querySelector('[aria-pressed="true"]')));
+    root.querySelectorAll('[data-b], [data-set]').forEach(el => { if (isLockedPath(el.dataset.b || el.dataset.set)) el.disabled = true; });
   }
   function commit(el) {
     const p = el.dataset.b;
+    if (isLockedPath(p)) { hydrate(el.parentElement || viewEl); return; }
     if (el.type === 'checkbox') {
       if (el.dataset.arr != null) {
         const arr = (getP(S, p) || []).filter(x => x !== el.dataset.arr);
@@ -868,20 +870,13 @@ function radarSVG(vals, cmp) {
       return `<h2 class="h2">Mes dates</h2>${f('dateEpreuve', 'Date de l’épreuve')}<div class="row2">${f('renduPapier', 'Rendu du carnet (papier)')}${f('renduENT', 'Rendu numérique (EcoleDirecte)')}</div>`;
     },
     phases: () => `<h2 class="h2">Déroulement</h2>${PHASES_HTML}`,
-    checklist: () => `<h2 class="h2">Ma checklist</h2><div class="checks">${CHECKLIST.map(c => c.auto ? `<div data-calc="autochk" data-k="${c.k}"></div>` : `<label class="chk"><input type="checkbox" data-b="seances.ep.check.${c.k}"> <span>${esc(c.l)}</span></label>`).join('')}</div>`,
-    bareme: () => `<h2 class="h2">Barème</h2><p class="note" style="margin-top:0">Référentiel national CA5, adapté au step. AFL1 = 12 points (Produire et Analyser, chacun noté sur au moins 4 points).</p>${BAREME_HTML}`
+    checklist: () => `<h2 class="h2">Ma checklist</h2><div class="checks">${CHECKLIST.map(c => c.auto ? `<div data-calc="autochk" data-k="${c.k}"></div>` : `<label class="chk"><input type="checkbox" data-b="seances.ep.check.${c.k}"> <span>${esc(c.l)}</span></label>`).join('')}</div>`
   };
 
   const PHASES_HTML = `<div class="stack">
     <div class="card"><h3 class="h3">1. Concevoir</h3><p style="margin:0">Je présente ma séance à partir de mon carnet : mobile, thème, zone de FC, séquence (séries, récupérations), paramètres et ressentis attendus.</p></div>
     <div class="card"><h3 class="h3">2. Produire</h3><p style="margin:0">Échauffement (10 min) → séquence d’entraînement (chorégraphie en boucle, FC relevée par les examinateurs) → retour au calme et étirements.</p></div>
     <div class="card"><h3 class="h3">3. Analyser</h3><p style="margin:0">J’explique les écarts entre mon projet et ma réalisation (FC, ressentis), mes régulations, et ce que je changerais pour la suite.</p></div></div>`;
-  const BAREME_HTML = `<div class="tbl-wrap"><table><thead><tr><th>Attendu</th><th>Points</th><th>Ce qui est évalué</th></tr></thead><tbody>
-    <tr><td><b>AFL1 – Produire</b></td><td>au moins 4 / max 8</td><td>FC dans la zone fixée par le thème, sécurité tout au long de la prestation, continuité de l’enchaînement, tonicité et amplitude, côtés D et G équilibrés, pas complexes, regard horizontal.</td></tr>
-    <tr><td><b>AFL1 – Analyser</b></td><td>au moins 4 / max 8</td><td>Relever et croiser FC et ressentis (respiratoires, musculaires, cognitifs, psychologiques), expliquer les écarts projet / réalisation, réguler les paramètres.</td></tr>
-    <tr><td><b>AFL2 – S’entraîner</b></td><td>2, 4 ou 6</td><td>Carnet : cohérence du thème, du mobile et des paramètres, personnalisation, échauffement, récupération, hydratation, évolution sur la séquence.</td></tr>
-    <tr><td><b>AFL3 – Coopérer</b></td><td>2, 4 ou 6</td><td>Observer, relever des données fiables, conseiller à partir d’indicateurs, aider à la complexification (observateur, coach, instructeur).</td></tr>
-    </tbody></table></div>`;
 
   /* ---------- vue : chorégraphie ---------- */
   // [temps, pas, pied de départ, durée]
@@ -891,7 +886,7 @@ function radarSVG(vals, cmp) {
   ];
   function renderChore() {
     const imp = IMPOSES.map(b => `<h3 class="h3" style="margin-top:14px">Bloc ${b.n} <small>imposé</small></h3><div class="tbl-wrap"><table><thead><tr><th>Temps</th><th>Pas</th><th>Pied</th><th>Durée</th></tr></thead><tbody>${b.l.map(r => `<tr><td class="tps">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td style="white-space:nowrap">${r[3]}</td></tr>`).join('')}</tbody></table></div>`).join('');
-    const inv = [['b3', 'Bloc 3', ''], ['b4', 'Bloc 4', ''], ['b5', 'Bloc 5', 'option']].map(([k, t, opt]) => {
+    const inv = [['b3', 'Bloc 3', ''], ['b4', 'Bloc 4', '']].map(([k, t, opt]) => {
       const p = 'chore.' + k;
       const lines = [0, 1, 2, 3].map(i => {
         const lp = `${p}.l.${i}`;
@@ -900,7 +895,7 @@ function radarSVG(vals, cmp) {
       return `<section class="card bloc" id="bloc-${k}" style="scroll-margin-top:12px"><h3 class="h3">${t} ${opt ? '<small>(option)</small>' : '<small>inventé</small>'}</h3>${lines}<label class="chk"><input type="checkbox" data-b="${p}.complexe"> <span>Au moins un pas complexe (rotation, saut, changement de direction ou croisement)</span></label><div class="bloc-st" data-calc="bloc" data-p="${p}"></div></section>`;
     }).join('');
     return `<header class="page-h"><p class="eyebrow">Blocs imposés + blocs inventés</p><h1>Ma chorégraphie</h1></header>
-      <p class="callout">Exigences : 4 à 6 blocs différents répétés en boucle, dont au moins 3 composés par l’enseignant ; côtés droit et gauche investis ; tempo entre 130 et 145 BPM. Un bloc = 32 temps (4 × 8 temps).</p>
+      <p class="callout">Exigences : 4 blocs différents répétés en boucle : 2 imposés par l’enseignant et 2 inventés ; côtés droit et gauche investis ; tempo entre 130 et 145 BPM. Un bloc = 32 temps (4 × 8 temps).</p>
       <h2 class="h2">Blocs imposés (enseignant)</h2>${imp}
       <h2 class="h2">Mes blocs inventés</h2><div class="stack">${inv}</div>
       <p class="note">Besoin du lexique des pas ? <button class="back" style="padding:0;min-height:0" data-go="fiche:parametres">Fiche « Mes paramètres »</button></p>`;
@@ -956,7 +951,7 @@ function radarSVG(vals, cmp) {
     { k: 'parametres', t: 'Mes paramètres d’entraînement', s: 'Ce que je fais varier + lexique des pas' },
     { k: 'outils', t: 'Mes outils pour analyser', s: 'Échelle RPE, test de la parole, radar, régulation' },
     { k: 'securite', t: 'La sécurité en step', s: 'Les 10 règles et la bonne posture' },
-    { k: 'epreuve', t: 'L’épreuve et le barème', s: 'Concevoir, produire, analyser' }
+    { k: 'epreuve', t: 'L’épreuve', s: 'Concevoir, produire, analyser' }
   ];
   function renderFiches() {
     return `<header class="page-h"><p class="eyebrow">Toujours disponibles</p><h1>Mes fiches</h1></header><div class="fiche-list">${FICHES.map(f => `<button class="fiche-i" data-go="fiche:${f.k}"><b>${f.t}</b><span>${f.s}</span></button>`).join('')}</div>`;
@@ -986,7 +981,7 @@ function radarSVG(vals, cmp) {
       <div class="card"><h3 class="h3">AFL1</h3><p style="margin:0">S’engager pour obtenir les effets recherchés selon son projet personnel, en faisant des choix de paramètres d’entraînement cohérents avec le thème retenu.</p></div>
       <div class="card"><h3 class="h3">AFL2</h3><p style="margin:0">S’entraîner, individuellement et collectivement, pour développer ses ressources et s’entretenir en fonction des effets recherchés.</p></div>
       <div class="card"><h3 class="h3">AFL3</h3><p style="margin:0">Coopérer pour faire progresser.</p></div>
-      <p class="callout">Champ d’apprentissage 5 : réaliser et orienter son activité physique pour développer ses ressources et s’entretenir. Ta répartition AFL2 / AFL3 se choisit dans « Moi », avant le début de l’épreuve.</p></div>`,
+      <p class="callout">Champ d’apprentissage 5 : réaliser et orienter son activité physique pour développer ses ressources et s’entretenir.</p></div>`,
     themes: `<div class="stack">${[
       [1, 'Puissance aérobie : produire plus d’énergie, monter vite en intensité', 'Séries courtes (jusqu’à 4 min), récupération jusqu’à 4 min', '6 × 3 min / récup 3 min', 'Essoufflement fort, chaleur, jambes « qui brûlent »'],
       [2, 'Capacité aérobie : tenir longtemps un effort soutenu', 'Au moins 3 séries, récupération jusqu’à 4 min', '3 × 7 min / récup 4 min', 'Essoufflement marqué mais contrôlé, sudation'],
@@ -1005,7 +1000,7 @@ function radarSVG(vals, cmp) {
       <h2 class="h2">La bonne posture</h2>${POSTURE}`,
     epreuve: () => ''
   };
-  FICHE_BODY.epreuve = PHASES_HTML + '<h2 class="h2">Barème</h2><p class="note" style="margin-top:0">Référentiel national CA5, adapté au step. AFL1 = 12 points (Produire et Analyser, chacun noté sur au moins 4 points). AFL2 + AFL3 = 8 points, répartis selon ton choix.</p>' + BAREME_HTML;
+  FICHE_BODY.epreuve = PHASES_HTML;
 
   /* ---------- vue : moi ---------- */
   function renderMoi() {
@@ -1026,6 +1021,10 @@ function radarSVG(vals, cmp) {
       <details class="how"><summary>Comment la mesurer ?</summary><p>Allongé(e), au calme depuis 5 min (idéalement au réveil). Je compte mes pulsations au poignet (pouls radial) pendant 30 s × 2, ou avec un cardiofréquencemètre / oxymètre.</p><p>Éviter de compter au cou : appuyer sur la carotide peut ralentir le cœur.</p></details>
       <div class="field"><label for="f-fcmax">FC max mesurée lors d’un test <small>facultatif</small></label><input type="number" id="f-fcmax" inputmode="numeric" min="150" max="230" data-b="fc.maxMesuree"><p class="hint">Si tu as fait un test d’effort maximal (VMA, demi-Cooper…), utilise la FC mesurée à la fin. Sinon l’appli calcule ta FC max théorique : 226 − âge pour une fille, 220 − âge pour un garçon.</p></div>
       <div data-calc="profilfc"></div>
+      ${S.profil.verrou ? `<div class="card stack" style="margin-top:12px"><p style="margin:0"><b>🔒 Mes données et ma FC sont verrouillées</b></p><p class="note" style="margin:0">Verrouillées le ${new Date(S.profil.verrou).toLocaleDateString('fr-FR')}. Seul ton enseignant peut les modifier.</p>
+        <details class="how" style="margin:0"><summary>Déverrouillage par l’enseignant</summary><form class="code-row" data-form="prof"><label for="prof-code">Code enseignant</label><div><input id="prof-code" name="code" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Déverrouiller</button></div></form></details></div>`
+      : `<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="lockData">🔒 Verrouiller mes données et ma FC</button></div>
+      <p class="note">À faire en séance 1, quand tout est rempli et vérifié : ensuite tu ne pourras plus modifier « Mes données » ni « Ma fréquence cardiaque ».</p>`}
 
       <h2 class="h2">Mon projet personnel</h2>
       <p class="lbl" style="margin:0 0 4px">Pourquoi je m’entraîne ?</p>
@@ -1034,13 +1033,6 @@ function radarSVG(vals, cmp) {
       <div class="field"><label for="f-theme">J’ai choisi le thème</label><select id="f-theme" data-b="projet.theme">${themeOptions('', '— à choisir —')}</select><div data-calc="zone" data-th="projet"></div></div>
       <div class="field"><label for="f-justif">Je justifie <small>lien entre mon mobile, mes ressources et le thème</small></label><textarea id="f-justif" rows="5" data-b="projet.justif"></textarea></div>
 
-      <h2 class="h2">Répartition des points AFL2 / AFL3</h2>
-      ${S.profil.repartitionLock ? `<div class="card stack afl-lock"><p style="margin:0"><b>🔒 ${esc((REPARTITIONS.find(r => r.k === S.profil.repartition) || {}).l || '—')}</b></p><p class="note" style="margin:0">Choix verrouillé le ${new Date(S.profil.repartitionLock).toLocaleDateString('fr-FR')}. Seul ton enseignant peut le modifier.</p>
-        <details class="how" style="margin:0"><summary>Déverrouillage par l’enseignant</summary><form class="code-row" data-form="afl"><label for="afl-code">Code enseignant</label><div><input id="afl-code" name="code" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Déverrouiller</button></div></form></details></div>`
-      : `<div class="seg" style="flex-direction:column">${REPARTITIONS.map(r => `<button type="button" data-set="profil.repartition" data-val="${r.k}">${r.l}</button>`).join('')}</div>
-      <div class="btns" style="margin-top:10px"><button class="btn primary" data-act="lockAFL">🔒 Verrouiller mon choix</button></div>
-      <p class="note">Attention : une fois verrouillé, ton choix est définitif. Seul ton enseignant pourra le déverrouiller.</p>`}
-      <p class="note">8 points au total. Choix à faire avant le début de l’épreuve. AFL1 = 12 points.</p>
 
       <h2 class="h2">Sauvegarder et rendre mon carnet</h2>
       <div class="card stack">
@@ -1074,11 +1066,11 @@ function radarSVG(vals, cmp) {
     return true;
   }
   document.addEventListener('submit', e => {
-    const fa = e.target.closest('form[data-form="afl"]');
-    if (fa) {
+    const fp = e.target.closest('form[data-form="prof"]');
+    if (fp) {
       e.preventDefault();
-      const inp = fa.querySelector('input[name="code"]');
-      if (codeHash(inp.value) === AFL_UNLOCK) { delete S.profil.repartitionLock; writeNow(); render(); toast('Répartition déverrouillée'); }
+      const inp = fp.querySelector('input[name="code"]');
+      if (codeHash(inp.value) === PROF_UNLOCK) { delete S.profil.verrou; writeNow(); render(); toast('Données déverrouillées'); }
       else { inp.value = ''; toast('Code incorrect'); }
       return;
     }
@@ -1186,7 +1178,7 @@ function radarSVG(vals, cmp) {
   /* ---------- exemple : Léa (reprend l'exemple du carnet papier) ---------- */
   function demoLea() {
     const d = blank();
-    d.profil = { nom: 'Exemple', prenom: 'Léa', sexe: 'F', classe: '1re B', groupe: '3', age: '16', pratique: 'Handball, 2 h/semaine', repartition: '4-4' };
+    d.profil = { nom: 'Exemple', prenom: 'Léa', sexe: 'F', classe: '1re B', groupe: '3', age: '16', pratique: 'Handball, 2 h/semaine' };
     d.fc = { repos: '65' };
     d.meta.demo = true;
     d.projet = { mobiles: ['Entretenir ma santé, me sentir mieux', 'Me détendre, gérer mon stress'], theme: '2', modalite: 'groupe', justif: 'Je veux tenir un effort longtemps sans m’épuiser, pour le hand. Au thème 2 j’étais essoufflée mais je pouvais dire une phrase courte : c’est là que je me suis sentie le mieux.' };
@@ -1214,11 +1206,13 @@ function radarSVG(vals, cmp) {
       const avant = S.meta && S.meta.demo ? S.meta.avant : (isEmpty() ? null : S);
       S = demoLea(); if (avant) S.meta.avant = avant; writeNow(); toast('Exemple de Léa chargé'); go('seances');
     },
-    lockAFL: async () => {
-      const r = REPARTITIONS.find(x => x.k === S.profil.repartition);
-      if (!r) { toast('Choisis d’abord ta répartition.'); return; }
-      if (!(await ask(`Verrouiller définitivement ton choix « ${r.l} » ? Seul ton enseignant pourra le modifier.`, 'Verrouiller'))) return;
-      S.profil.repartitionLock = new Date().toISOString(); writeNow(); render(); toast('Choix verrouillé');
+    lockData: async () => {
+      const p = S.profil, manque = [];
+      if (!filled(p.nom)) manque.push('nom'); if (!filled(p.prenom)) manque.push('prénom'); if (!filled(p.classe)) manque.push('classe');
+      if (!filled(p.sexe)) manque.push('fille ou garçon'); if (!filled(p.age)) manque.push('âge'); if (!filled(S.fc.repos)) manque.push('FC de repos');
+      if (manque.length) { toast('À remplir avant de verrouiller : ' + manque.join(', ')); return; }
+      if (!(await ask('Verrouiller tes données et ta FC ? Tu ne pourras plus les modifier : seul ton enseignant pourra les déverrouiller.', 'Verrouiller'))) return;
+      S.profil.verrou = new Date().toISOString(); writeNow(); render(); toast('Données verrouillées');
     },
     quitDemo: () => {
       const prev = S.meta && S.meta.avant ? hydrateData(S.meta.avant) : null;
@@ -1235,7 +1229,7 @@ function radarSVG(vals, cmp) {
     const t = e.target.closest('[data-set],[data-go],[data-act]'); if (!t) return;
     if (t.dataset.set) {
       const p = t.dataset.set, v = t.dataset.val, cur = String(getP(S, p) ?? '');
-      if (p === 'profil.repartition' && S.profil.repartitionLock) { toast('Choix verrouillé : demande à ton enseignant.'); return; }
+      if (isLockedPath(p)) { toast('Données verrouillées : demande à ton enseignant.'); return; }
       setP(S, p, cur === v ? '' : v); save();
       t.parentElement.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(String(getP(S, b.dataset.set) ?? '') === b.dataset.val)));
       const strip = t.closest('.rpe-strip'); if (strip) strip.classList.toggle('has', !!strip.querySelector('[aria-pressed="true"]'));
