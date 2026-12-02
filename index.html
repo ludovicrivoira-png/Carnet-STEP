@@ -335,11 +335,9 @@ const THEMES_ACTIFS = [1, 2];
 
 const RADAR_AXES = [
   { k: 'ess', l: 'Essoufflement', s: 'respiratoire' },
-  { k: 'plai', l: 'Plaisir', s: 'envie de continuer' },
   { k: 'conc', l: 'Concentration', s: 'mémorisation' },
-  { k: 'rpe', l: 'Difficulté perçue', s: 'RPE 0-10' },
   { k: 'chal', l: 'Chaleur', s: 'sudation' },
-  { k: 'fat', l: 'Fatigue musculaire', s: 'jambes' }
+  { k: 'fat', l: 'Fatigue', s: 'musculaire' }
 ];
 
 const MOBILES = [
@@ -372,36 +370,18 @@ const COLS_SERIE = [
 /* themeMode : 'libre' (l'élève choisit), 'projet' (thème de son projet par défaut), 'fixe' (imposé par section), 'aucun' */
 const UNITS = [
   {
-    id: 's1', tag: 'S1', auto: true, titre: 'Séance 1', sous: "Chorégraphie imposée – je découvre mes réactions à l'effort",
-    objectif: "Apprendre les blocs imposés 1 et 2 ; observer l'évolution de ma FC et de mes ressentis.",
-    themeMode: 'libre',
+    id: 's1', tag: 'S1', auto: true, titre: 'Séance 1', sous: 'Apprentissage des blocs 1 et 2 + découverte du thème 2',
+    objectif: 'Apprendre les blocs imposés 1 et 2 et découvrir le thème 2 – long et soutenu.',
+    themeMode: 'fixe', themesFixes: [2],
     sections: [
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: [{ k: 'a', l: 'Au repos', noZone: true }, { k: 'b', l: "Après 1 min d'effort" }, { k: 'c', l: "Après 5 min d'effort" }] },
-      { t: 'radars', items: [{ k: 'ra', l: "Ressentis après 1 min d'effort" }, { k: 'rb', l: "Ressentis après 5 min d'effort" }] },
+      { t: 'consigne', theme: 2, txt: 'Thème 2 – Long et soutenu : 3 × 7 min sur les blocs 1 et 2, récupération 4 min. Je cherche à rester dans ma zone (70 à 85 % de ma FCR), je peux encore dire une phrase courte. À la fin de chaque série : je relève ma FC tout de suite, puis je remplis mon radar.' },
+      { t: 'releves', k: 'r', theme: 2, titre: 'Série 1 – ma FC en fin de série', cols: [{ k: 'a', l: 'Tout de suite après les 7 min' }] },
+      { t: 'radars', items: [{ k: 'ra', l: 'Série 1 – mes ressentis' }] },
+      { t: 'releves', k: 'r', theme: 2, titre: 'Série 2 – ma FC en fin de série', cols: [{ k: 'b', l: 'Tout de suite après les 7 min' }] },
+      { t: 'radars', items: [{ k: 'rb', l: 'Série 2 – mes ressentis', cmp: 'ra', cmpl: 'série 1' }] },
+      { t: 'releves', k: 'r', theme: 2, titre: 'Série 3 – ma FC en fin de série', cols: [{ k: 'c', l: 'Tout de suite après les 7 min' }] },
+      { t: 'radars', items: [{ k: 'rc', l: 'Série 3 – mes ressentis', cmp: 'rb', cmpl: 'série 2' }] },
       { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
-    ]
-  },
-  {
-    id: 'ep', tag: 'ÉP', titre: "Le jour de l'épreuve", sous: 'Déroulement et préparation',
-    themeMode: 'aucun',
-    sections: [
-      { t: 'dates' },
-      { t: 'phases' },
-      { t: 'checklist', k: 'check' },
-      { t: 'sequence', k: 'seq', l: 'Ma séance prévue', copyFrom: 's7' }
-    ]
-  },
-  {
-    id: 'bi', tag: 'BIL', titre: 'Mon bilan', sous: "Après l'épreuve – analyser pour progresser",
-    themeMode: 'projet', noDate: true,
-    sections: [
-      { t: 'releves', k: 'r', titre: "Mes relevés le jour de l'épreuve", cols: COLS_SERIE },
-      { t: 'radars', items: [{ k: 'ra', l: "Mon radar le jour de l'épreuve" }] },
-      { t: 'texte', k: 'change', l: "Comparé à la séance 1, qu'est-ce qui a changé ?" },
-      { t: 'texte', k: 'zone', l: 'Ai-je atteint ma zone cible ? Pourquoi ?' },
-      { t: 'texte', k: 'ecarts', l: 'Quels écarts entre mon projet et ma réalisation ? Comment les expliquer ?' },
-      { t: 'texte', k: 'effets', l: 'Effets ressentis après la séance (le soir, le lendemain)' },
-      { t: 'texte', k: 'suite', l: 'Pour une prochaine séance, je conserve / je modifie (échauffement, hydratation, paramètres, objectif)' }
     ]
   }
 ];
@@ -486,7 +466,7 @@ function unitFields(d, u) {
   const add = v => { tot++; if (filled(v)) ok++; };
   if (u.themeMode !== 'aucun' && !u.noDate) add(s.date);
   for (const sec of u.sections) {
-    if (sec.t === 'releves') for (const c of sec.cols) { add(s[sec.k]?.[c.k]?.fc); add(s[sec.k]?.[c.k]?.rpe); }
+    if (sec.t === 'releves') for (const c of sec.cols) { add(s[sec.k]?.[c.k]?.fc); if (!sec.noRpe) add(s[sec.k]?.[c.k]?.rpe); }
     else if (sec.t === 'radars') for (const r of sec.items) for (const a of RADAR_AXES) add(s[r.k]?.[a.k]);
     else if (sec.t === 'texte' || sec.t === 'choix' || sec.t === 'ouinon') add(s[sec.k]);
     else if (sec.t === 'sequence') add(seqStats(s[sec.k]).n ? 'x' : '');
@@ -520,8 +500,9 @@ function allReleves(d) {
 function radarFilled(r) { return r && RADAR_AXES.some(a => filled(r[a.k])); }
 function refRadarS1(d) {
   const s = d?.seances?.s1 || {};
-  if (radarFilled(s.rb)) return { r: s.rb, l: 'Séance 1 (après 5 min)' };
-  if (radarFilled(s.ra)) return { r: s.ra, l: 'Séance 1 (après 1 min)' };
+  if (radarFilled(s.rc)) return { r: s.rc, l: 'Séance 1 (fin de série 3)' };
+  if (radarFilled(s.rb)) return { r: s.rb, l: 'Séance 1 (fin de série 2)' };
+  if (radarFilled(s.ra)) return { r: s.ra, l: 'Séance 1 (fin de série 1)' };
   return null;
 }
 
@@ -567,7 +548,7 @@ function radarSVG(vals, cmp) {
 (function () {
   'use strict';
   const STORE_KEY = 'carnetStep1e.v1';
-  const CODES = {"d0431c16": "s1", "4f7a54cf": "ep", "0ae07055": "bi"};
+  const CODES = {"d0431c16": "s1"};
   const $ = (s, r = document) => r.querySelector(s);
   const viewEl = $('#view');
   let storageOK = true;
@@ -610,7 +591,17 @@ function radarSVG(vals, cmp) {
   const isEmpty = () => !filled(S.profil.prenom) && !filled(S.profil.nom) && !Object.keys(S.unlocked || {}).length && !filled(S.fc.repos);
   const fid = p => 'f-' + p.replace(/[^a-zA-Z0-9]/g, '-');
   // Verrou « Mes données » + « Ma fréquence cardiaque » (séance 1)
-  const isLockedPath = p => !!(S.profil && S.profil.verrou) && /^(profil|fc)\./.test(p);
+  // Verrous élève : « Mes données » + FC (séance 1) et « Mon projet personnel » (séance 3)
+  const VERROUS = {
+    donnees: { re: /^(profil|fc)\./, get: () => S.profil.verrou, set: v => { if (v) S.profil.verrou = v; else delete S.profil.verrou; }, titre: 'Mes données et ma FC sont verrouillées', ok: 'Données' },
+    projet: { re: /^projet\./, get: () => S.projet.verrou, set: v => { if (v) S.projet.verrou = v; else delete S.projet.verrou; }, titre: 'Mon projet personnel est verrouillé', ok: 'Projet' }
+  };
+  const isLockedPath = p => Object.values(VERROUS).some(v => v.get() && v.re.test(p));
+  function lockCard(cible) {
+    const v = VERROUS[cible];
+    return `<div class="card stack" style="margin-top:12px"><p style="margin:0"><b>🔒 ${v.titre}</b></p><p class="note" style="margin:0">Verrouillé le ${new Date(v.get()).toLocaleDateString('fr-FR')}. Seul ton enseignant peut le modifier.</p>
+        <details class="how" style="margin:0"><summary>Déverrouillage par l’enseignant</summary><form class="code-row" data-form="prof" data-cible="${cible}"><label for="prof-code-${cible}">Code enseignant</label><div><input id="prof-code-${cible}" name="code" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Déverrouiller</button></div></form></details></div>`;
+  }
   const isUnlocked = id => !!((S.unlocked && S.unlocked[id]) || (unitById(id) || {}).auto); // auto : séance visible dès sa mise en ligne
 
   /* ---------- petits éléments d'interface ---------- */
@@ -833,13 +824,14 @@ function radarSVG(vals, cmp) {
       const base = `seances.${u.id}.${s.k}`, th = s.theme ? String(s.theme) : 'u:' + u.id;
       return `<h2 class="h2">${esc(s.titre || 'Mes relevés')}</h2><div class="rel-grid">${s.cols.map(c => {
         const p = `${base}.${c.k}`, id = fid(p + '.fc');
-        return `<div class="rel"><div class="rel-h">${esc(c.l)}</div><div class="rel-body"><div class="rel-fc"><label for="${id}">FC</label><input id="${id}" type="number" inputmode="numeric" min="30" max="230" step="1" placeholder="—" data-b="${p}.fc"><span class="unit">puls/min</span></div>${c.noZone ? '' : `<div data-calc="fc" data-p="${p}.fc" data-th="${th}"></div>`}${rpeStrip(p + '.rpe')}</div></div>`;
+        return `<div class="rel"><div class="rel-h">${esc(c.l)}</div><div class="rel-body"><div class="rel-fc"><label for="${id}">FC</label><input id="${id}" type="number" inputmode="numeric" min="30" max="230" step="1" placeholder="—" data-b="${p}.fc"><span class="unit">puls/min</span></div>${c.noZone ? '' : `<div data-calc="fc" data-p="${p}.fc" data-th="${th}"></div>`}${s.noRpe ? '' : rpeStrip(p + '.rpe')}</div></div>`;
       }).join('')}</div>`;
     },
     radars: (u, s) => s.items.map((r, idx) => {
       const p = `seances.${u.id}.${r.k}`;
       let cmp = 'ref', cl = '';
-      if (u.id === 's1') { cmp = idx > 0 ? 's1.' + s.items[idx - 1].k : ''; cl = 'Après 1 min'; }
+      if (r.cmp) { cmp = `${u.id}.${r.cmp}`; cl = r.cmpl || ''; }
+      else if (u.id === 's1') { cmp = idx > 0 ? 's1.' + s.items[idx - 1].k : ''; cl = ''; }
       return `<h2 class="h2">${esc(r.l)}</h2><div class="radar-box"><div data-calc="radar" data-p="${p}" data-cmp="${cmp}" data-cmpl="${cl}"></div><div class="sliders">${RADAR_AXES.map(a => { const id = fid(p + '.' + a.k); return `<div class="sl"><label for="${id}">${a.l} <small>${a.s}</small></label><output data-out="${p}.${a.k}">–</output><input type="range" id="${id}" min="0" max="10" step="1" data-b="${p}.${a.k}"></div>`; }).join('')}</div></div>`;
     }).join(''),
     texte: (u, s) => { const p = `seances.${u.id}.${s.k}`; return `<label class="h2" for="${fid(p)}">${esc(s.l)}</label><textarea id="${fid(p)}" rows="3" data-b="${p}"></textarea>`; },
@@ -994,7 +986,7 @@ function radarSVG(vals, cmp) {
       <p class="note">(D) = départ pied droit ; (G) = départ pied gauche. Un bloc = 32 temps (4 × 8 temps).</p>`,
     outils: `<h2 class="h2" style="margin-top:0">L’échelle de difficulté perçue (RPE, Borg CR10)</h2><div class="borg">${BORG.map((b, i) => `<div><b class="r${i}">${i}</b><span>${b[0]}</span></div>`).join('')}</div><p class="note">À la fin de chaque série, je donne une note de 0 à 10 à la difficulté globale de l’effort.</p>
       <h2 class="h2">Le test de la parole</h2><div class="stack"><div class="consigne t3" style="margin:0">Je parle facilement → intensité trop basse : j’accélère</div><div class="consigne t2" style="margin:0">Je dis une phrase courte → thème 2</div><div class="consigne t1" style="margin:0">Quelques mots seulement → thème 1</div></div>
-      <h2 class="h2">Ma grille radar des ressentis</h2><div class="card"><p style="margin-top:0">Je place un point de 0 à 10 sur chaque axe : l’appli relie les points.</p><dl class="kv"><dt>Respiratoire</dt><dd>essoufflement</dd><dt>Musculaire</dt><dd>fatigue, « brûlures » dans les jambes</dd><dt>Thermique</dt><dd>chaleur, sudation</dd><dt>Global</dt><dd>difficulté perçue (RPE)</dd><dt>Cognitif</dt><dd>concentration, mémorisation des blocs</dd><dt>Psychologique</dt><dd>plaisir, envie de continuer</dd></dl><p class="note">Je compare les radars d’une séance à l’autre : la même charge paraît-elle plus facile ? (= progrès). L’appli superpose ton radar de la séance 1 en pointillés.</p></div>
+      <h2 class="h2">Ma grille radar des ressentis</h2><div class="card"><p style="margin-top:0">Je place un point de 0 à 10 sur chaque axe : l’appli relie les points.</p><dl class="kv"><dt>Respiratoire</dt><dd>essoufflement</dd><dt>Musculaire</dt><dd>fatigue, « brûlures » dans les jambes</dd><dt>Thermique</dt><dd>chaleur, sudation</dd><dt>Cognitif</dt><dd>concentration, mémorisation des blocs</dd></dl><p class="note">Je compare les radars d’une séance à l’autre : la même charge paraît-elle plus facile ? (= progrès). L’appli superpose ton radar de la séance 1 en pointillés.</p></div>
       <h2 class="h2">Comment je régule ?</h2><div class="cols2"><div class="card" style="background:var(--low-bg)"><h3 class="h3">FC trop basse (sous ma zone)</h3><ul style="margin:0;padding-left:20px"><li>j’augmente la hauteur du step ou le tempo,</li><li>je lève les bras au-dessus des épaules,</li><li>j’ajoute des impulsions, je raccourcis la récupération.</li></ul></div><div class="card" style="background:var(--high-bg)"><h3 class="h3">FC trop haute (au-dessus de ma zone)</h3><ul style="margin:0;padding-left:20px"><li>je baisse la hauteur, je garde les bras bas,</li><li>je supprime les impulsions,</li><li>j’allonge la récupération ou je raccourcis la série.</li></ul></div></div>`,
     securite: `<ol class="rules"><li>Tenue de sport, chaussures de sport lacées (amorti, maintien de la cheville), pas de bijoux.</li><li>Je vérifie mon step : stable, rehausses bien emboîtées, surface antidérapante, jamais posé sur un tapis.</li><li>Je place mon step à 1,50 m minimum des autres, dans le même sens que le groupe.</li><li>Je pose tout le pied sur le step (talon compris) ; je ne descends pas trop loin du step.</li><li>Dos droit : alignement pied-genou-bassin-épaule, gainage, regard horizontal, pas de cambrure.</li><li>Montée silencieuse et descente amortie (sur l’avant du pied puis le talon, genoux souples).</li><li>Interdit de descendre vers l’avant ou de monter de dos, de sauter d’un step à l’autre, de pivoter sur un genou bloqué.</li><li>Hauteur adaptée : le genou ne dépasse pas 90° à la montée. J’augmente la hauteur progressivement.</li><li>Échauffement (10 min) avant, retour au calme et étirements après, je m’hydrate à chaque récupération.</li><li class="sos"><b>Je m’arrête et je préviens l’enseignant si :</b> douleur à la poitrine, vertiges, nausée, essoufflement anormal, douleur articulaire, FC au-delà de ma FCmax.</li></ol>
       <h2 class="h2">La bonne posture</h2>${POSTURE}`,
@@ -1021,8 +1013,7 @@ function radarSVG(vals, cmp) {
       <details class="how"><summary>Comment la mesurer ?</summary><p>Allongé(e), au calme depuis 5 min (idéalement au réveil). Je compte mes pulsations au poignet (pouls radial) pendant 30 s × 2, ou avec un cardiofréquencemètre / oxymètre.</p><p>Éviter de compter au cou : appuyer sur la carotide peut ralentir le cœur.</p></details>
       <div class="field"><label for="f-fcmax">FC max mesurée lors d’un test <small>facultatif</small></label><input type="number" id="f-fcmax" inputmode="numeric" min="150" max="230" data-b="fc.maxMesuree"><p class="hint">Si tu as fait un test d’effort maximal (VMA, demi-Cooper…), utilise la FC mesurée à la fin. Sinon l’appli calcule ta FC max théorique : 226 − âge pour une fille, 220 − âge pour un garçon.</p></div>
       <div data-calc="profilfc"></div>
-      ${S.profil.verrou ? `<div class="card stack" style="margin-top:12px"><p style="margin:0"><b>🔒 Mes données et ma FC sont verrouillées</b></p><p class="note" style="margin:0">Verrouillées le ${new Date(S.profil.verrou).toLocaleDateString('fr-FR')}. Seul ton enseignant peut les modifier.</p>
-        <details class="how" style="margin:0"><summary>Déverrouillage par l’enseignant</summary><form class="code-row" data-form="prof"><label for="prof-code">Code enseignant</label><div><input id="prof-code" name="code" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Déverrouiller</button></div></form></details></div>`
+      ${S.profil.verrou ? lockCard('donnees')
       : `<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="lockData">🔒 Verrouiller mes données et ma FC</button></div>
       <p class="note">À faire en séance 1, quand tout est rempli et vérifié : ensuite tu ne pourras plus modifier « Mes données » ni « Ma fréquence cardiaque ».</p>`}
 
@@ -1032,6 +1023,9 @@ function radarSVG(vals, cmp) {
       <div class="field"><label for="f-autre">Autre</label><input type="text" id="f-autre" data-b="projet.autre"></div>
       <div class="field"><label for="f-theme">J’ai choisi le thème</label><select id="f-theme" data-b="projet.theme">${themeOptions('', '— à choisir —')}</select><div data-calc="zone" data-th="projet"></div></div>
       <div class="field"><label for="f-justif">Je justifie <small>lien entre mon mobile, mes ressources et le thème</small></label><textarea id="f-justif" rows="5" data-b="projet.justif"></textarea></div>
+      ${S.projet.verrou ? lockCard('projet')
+      : `<div class="btns" style="margin-top:12px"><button class="btn primary" data-act="lockProjet">🔒 Verrouiller mon projet personnel</button></div>
+      <p class="note">À faire en séance 3, une fois ton thème choisi et justifié : ensuite tu ne pourras plus modifier ton projet.</p>`}
 
 
       <h2 class="h2">Sauvegarder et rendre mon carnet</h2>
@@ -1070,7 +1064,7 @@ function radarSVG(vals, cmp) {
     if (fp) {
       e.preventDefault();
       const inp = fp.querySelector('input[name="code"]');
-      if (codeHash(inp.value) === PROF_UNLOCK) { delete S.profil.verrou; writeNow(); render(); toast('Données déverrouillées'); }
+      if (codeHash(inp.value) === PROF_UNLOCK) { const v = VERROUS[fp.dataset.cible] || VERROUS.donnees; v.set(null); writeNow(); render(); toast(v.ok + ' déverrouillé' + (v.ok === 'Données' ? 'es' : '')); }
       else { inp.value = ''; toast('Code incorrect'); }
       return;
     }
@@ -1184,7 +1178,7 @@ function radarSVG(vals, cmp) {
     d.projet = { mobiles: ['Entretenir ma santé, me sentir mieux', 'Me détendre, gérer mon stress'], theme: '2', modalite: 'groupe', justif: 'Je veux tenir un effort longtemps sans m’épuiser, pour le hand. Au thème 2 j’étais essoufflée mais je pouvais dire une phrase courte : c’est là que je me suis sentie le mieux.' };
     d.unlocked = { s1: true };
     d.seances = {
-      s1: { date: '2026-11-05', theme: '2', r: { a: { fc: '68', rpe: '0' }, b: { fc: '128', rpe: '3' }, c: { fc: '161', rpe: '6' } }, ra: { ess: '3', plai: '7', conc: '8', rpe: '3', chal: '2', fat: '2' }, rb: { ess: '6', plai: '6', conc: '7', rpe: '6', chal: '5', fat: '5' }, retiens: 'Je mets environ 5 min pour entrer dans ma zone. Les blocs imposés me demandent beaucoup de concentration au début.' }
+      s1: { date: '2026-12-03', r: { a: { fc: '172', rpe: '5' }, b: { fc: '181', rpe: '6' }, c: { fc: '186', rpe: '7' } }, ra: { ess: '5', conc: '8', chal: '4', fat: '4' }, rb: { ess: '6', conc: '7', chal: '5', fat: '5' }, rc: { ess: '7', conc: '6', chal: '6', fat: '6' }, retiens: 'Je reste dans ma zone sur les 3 séries mais je monte vers le haut à la série 3. Les blocs imposés me demandent beaucoup de concentration au début.' }
     };
     d.chore = { b3: { l: [{ pas: 'V-step', pied: 'D' }, { pas: 'Knee up / genou', pied: 'G' }, { pas: 'Traversée', pied: 'D', note: '+ ½ tour' }, {}], complexe: true } };
     d.obs = [{ partenaire: 'Sarah', date: '2026-11-19', theme: '2', bas: '169', haut: '189', series: [{ fc: '174', rpe: '3', pied: true, dos: true, desc: false, ench: true }, { fc: '193', rpe: '7', pied: true, dos: false, desc: true, ench: true }], conseil: 'En série 2 tu dépasses ta zone : garde les bras bas sur le V-step et pense à la descente amortie.' }];
@@ -1213,6 +1207,14 @@ function radarSVG(vals, cmp) {
       if (manque.length) { toast('À remplir avant de verrouiller : ' + manque.join(', ')); return; }
       if (!(await ask('Verrouiller tes données et ta FC ? Tu ne pourras plus les modifier : seul ton enseignant pourra les déverrouiller.', 'Verrouiller'))) return;
       S.profil.verrou = new Date().toISOString(); writeNow(); render(); toast('Données verrouillées');
+    },
+    lockProjet: async () => {
+      const pr = S.projet, manque = [];
+      if (!(pr.mobiles || []).length && !filled(pr.autre)) manque.push('pourquoi je m’entraîne');
+      if (!filled(pr.theme)) manque.push('mon thème'); if (!filled(pr.justif)) manque.push('ma justification');
+      if (manque.length) { toast('À remplir avant de verrouiller : ' + manque.join(', ')); return; }
+      if (!(await ask('Verrouiller ton projet personnel ? Tu ne pourras plus le modifier : seul ton enseignant pourra le déverrouiller.', 'Verrouiller'))) return;
+      S.projet.verrou = new Date().toISOString(); writeNow(); render(); toast('Projet verrouillé');
     },
     quitDemo: () => {
       const prev = S.meta && S.meta.avant ? hydrateData(S.meta.avant) : null;

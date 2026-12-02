@@ -144,11 +144,9 @@ const THEMES_ACTIFS = [1, 2];
 
 const RADAR_AXES = [
   { k: 'ess', l: 'Essoufflement', s: 'respiratoire' },
-  { k: 'plai', l: 'Plaisir', s: 'envie de continuer' },
   { k: 'conc', l: 'Concentration', s: 'mémorisation' },
-  { k: 'rpe', l: 'Difficulté perçue', s: 'RPE 0-10' },
   { k: 'chal', l: 'Chaleur', s: 'sudation' },
-  { k: 'fat', l: 'Fatigue musculaire', s: 'jambes' }
+  { k: 'fat', l: 'Fatigue', s: 'musculaire' }
 ];
 
 const MOBILES = [
@@ -181,36 +179,18 @@ const COLS_SERIE = [
 /* themeMode : 'libre' (l'élève choisit), 'projet' (thème de son projet par défaut), 'fixe' (imposé par section), 'aucun' */
 const UNITS = [
   {
-    id: 's1', tag: 'S1', auto: true, titre: 'Séance 1', sous: "Chorégraphie imposée – je découvre mes réactions à l'effort",
-    objectif: "Apprendre les blocs imposés 1 et 2 ; observer l'évolution de ma FC et de mes ressentis.",
-    themeMode: 'libre',
+    id: 's1', tag: 'S1', auto: true, titre: 'Séance 1', sous: 'Apprentissage des blocs 1 et 2 + découverte du thème 2',
+    objectif: 'Apprendre les blocs imposés 1 et 2 et découvrir le thème 2 – long et soutenu.',
+    themeMode: 'fixe', themesFixes: [2],
     sections: [
-      { t: 'releves', k: 'r', titre: 'Mes relevés', cols: [{ k: 'a', l: 'Au repos', noZone: true }, { k: 'b', l: "Après 1 min d'effort" }, { k: 'c', l: "Après 5 min d'effort" }] },
-      { t: 'radars', items: [{ k: 'ra', l: "Ressentis après 1 min d'effort" }, { k: 'rb', l: "Ressentis après 5 min d'effort" }] },
+      { t: 'consigne', theme: 2, txt: 'Thème 2 – Long et soutenu : 3 × 7 min sur les blocs 1 et 2, récupération 4 min. Je cherche à rester dans ma zone (70 à 85 % de ma FCR), je peux encore dire une phrase courte. À la fin de chaque série : je relève ma FC tout de suite, puis je remplis mon radar.' },
+      { t: 'releves', k: 'r', theme: 2, titre: 'Série 1 – ma FC en fin de série', cols: [{ k: 'a', l: 'Tout de suite après les 7 min' }] },
+      { t: 'radars', items: [{ k: 'ra', l: 'Série 1 – mes ressentis' }] },
+      { t: 'releves', k: 'r', theme: 2, titre: 'Série 2 – ma FC en fin de série', cols: [{ k: 'b', l: 'Tout de suite après les 7 min' }] },
+      { t: 'radars', items: [{ k: 'rb', l: 'Série 2 – mes ressentis', cmp: 'ra', cmpl: 'série 1' }] },
+      { t: 'releves', k: 'r', theme: 2, titre: 'Série 3 – ma FC en fin de série', cols: [{ k: 'c', l: 'Tout de suite après les 7 min' }] },
+      { t: 'radars', items: [{ k: 'rc', l: 'Série 3 – mes ressentis', cmp: 'rb', cmpl: 'série 2' }] },
       { t: 'texte', k: 'retiens', l: 'Ce que je retiens / ce que je modifie la prochaine fois' }
-    ]
-  },
-  {
-    id: 'ep', tag: 'ÉP', titre: "Le jour de l'épreuve", sous: 'Déroulement et préparation',
-    themeMode: 'aucun',
-    sections: [
-      { t: 'dates' },
-      { t: 'phases' },
-      { t: 'checklist', k: 'check' },
-      { t: 'sequence', k: 'seq', l: 'Ma séance prévue', copyFrom: 's7' }
-    ]
-  },
-  {
-    id: 'bi', tag: 'BIL', titre: 'Mon bilan', sous: "Après l'épreuve – analyser pour progresser",
-    themeMode: 'projet', noDate: true,
-    sections: [
-      { t: 'releves', k: 'r', titre: "Mes relevés le jour de l'épreuve", cols: COLS_SERIE },
-      { t: 'radars', items: [{ k: 'ra', l: "Mon radar le jour de l'épreuve" }] },
-      { t: 'texte', k: 'change', l: "Comparé à la séance 1, qu'est-ce qui a changé ?" },
-      { t: 'texte', k: 'zone', l: 'Ai-je atteint ma zone cible ? Pourquoi ?' },
-      { t: 'texte', k: 'ecarts', l: 'Quels écarts entre mon projet et ma réalisation ? Comment les expliquer ?' },
-      { t: 'texte', k: 'effets', l: 'Effets ressentis après la séance (le soir, le lendemain)' },
-      { t: 'texte', k: 'suite', l: 'Pour une prochaine séance, je conserve / je modifie (échauffement, hydratation, paramètres, objectif)' }
     ]
   }
 ];
@@ -295,7 +275,7 @@ function unitFields(d, u) {
   const add = v => { tot++; if (filled(v)) ok++; };
   if (u.themeMode !== 'aucun' && !u.noDate) add(s.date);
   for (const sec of u.sections) {
-    if (sec.t === 'releves') for (const c of sec.cols) { add(s[sec.k]?.[c.k]?.fc); add(s[sec.k]?.[c.k]?.rpe); }
+    if (sec.t === 'releves') for (const c of sec.cols) { add(s[sec.k]?.[c.k]?.fc); if (!sec.noRpe) add(s[sec.k]?.[c.k]?.rpe); }
     else if (sec.t === 'radars') for (const r of sec.items) for (const a of RADAR_AXES) add(s[r.k]?.[a.k]);
     else if (sec.t === 'texte' || sec.t === 'choix' || sec.t === 'ouinon') add(s[sec.k]);
     else if (sec.t === 'sequence') add(seqStats(s[sec.k]).n ? 'x' : '');
@@ -329,8 +309,9 @@ function allReleves(d) {
 function radarFilled(r) { return r && RADAR_AXES.some(a => filled(r[a.k])); }
 function refRadarS1(d) {
   const s = d?.seances?.s1 || {};
-  if (radarFilled(s.rb)) return { r: s.rb, l: 'Séance 1 (après 5 min)' };
-  if (radarFilled(s.ra)) return { r: s.ra, l: 'Séance 1 (après 1 min)' };
+  if (radarFilled(s.rc)) return { r: s.rc, l: 'Séance 1 (fin de série 3)' };
+  if (radarFilled(s.rb)) return { r: s.rb, l: 'Séance 1 (fin de série 2)' };
+  if (radarFilled(s.ra)) return { r: s.ra, l: 'Séance 1 (fin de série 1)' };
   return null;
 }
 
@@ -374,7 +355,7 @@ function radarSVG(vals, cmp) {
 <script>
 (function () {
   'use strict';
-  const CODES_CLEAR = [{"id": "s1", "code": "BASIC-47"}, {"id": "ep", "code": "KNEEUP-64"}, {"id": "bi", "code": "TAP-90"}];
+  const CODES_CLEAR = [{"id": "s1", "code": "BASIC-47"}];
   const $ = (s, r = document) => r.querySelector(s);
   const viewEl = $('#view');
   let tab = 'qr', detail = null, fullIdx = null, DL = null;
@@ -478,7 +459,7 @@ function radarSVG(vals, cmp) {
           ${THEMES_ACTIFS.map(n => { const z = zoneFor(d, n); return `<dt>Zone thème ${n}</dt><dd>${z ? `<span class="zpill t${n}">${z.bas}–${z.haut}</span>` : '—'}</dd>`; }).join('')}
         </dl></div>
         <div class="card"><h3 class="h3">Projet</h3><dl class="kv">
-          <dt>Thème choisi</dt><dd>${th ? `Thème ${th} – ${THEMES[th].nom}` : '—'}</dd>
+          <dt>Thème choisi${d.projet?.verrou ? ' 🔒' : ''}</dt><dd>${th ? `Thème ${th} – ${THEMES[th].nom}` : '—'}</dd>
           <dt>Modalité</dt><dd>${d.projet?.modalite === 'groupe' ? 'en groupe' : d.projet?.modalite === 'seul' ? 'seul(e)' : '—'}</dd>
           <dt>Mobiles</dt><dd>${[...(d.projet?.mobiles || []), d.projet?.autre].filter(Boolean).map(esc).join('<br>') || '—'}</dd>
           <dt>Hors EPS</dt><dd>${esc(p.pratique || '—')}</dd>
@@ -557,11 +538,14 @@ function radarSVG(vals, cmp) {
     const d = { profil: { nom: o.nom, prenom: o.prenom, sexe: o.prenom === 'Kevin' ? 'G' : 'F', classe: '1re B', groupe: o.gr, age: String(o.age), pratique: o.pratique }, fc: { repos: String(o.repos) }, projet: { mobiles: o.mobiles, theme: String(o.theme), modalite: o.mod, justif: o.justif }, unlocked: {}, seances: {}, chore: {}, obs: o.obs || [] };
     const c = fcCalc(d);
     const fcAt = (pct) => String(Math.round(c.repos + c.fcr * pct));
-    const radar = (base) => Object.fromEntries(RADAR_AXES.map((a, i) => [a.k, String(Math.max(0, Math.min(10, Math.round(base[i] + (R() * 2 - 1)))))]));
+    // base : valeurs dans l'ordre historique ess, plai, conc, rpe, chal, fat
+    const AX = ['ess', 'plai', 'conc', 'rpe', 'chal', 'fat'];
+    const radar = (base) => Object.fromEntries(RADAR_AXES.map(a => [a.k, String(Math.max(0, Math.min(10, Math.round(base[AX.indexOf(a.k)] + (R() * 2 - 1)))))]));
     d.unlocked.s1 = true;
     const T = THEMES[o.theme], mid = (T.pmin + T.pmax) / 2;
     const day = n => `2026-11-${String(5 + 7 * n).padStart(2, '0')}`;
-    d.seances.s1 = { date: day(0), theme: String(o.theme), r: { a: { fc: String(o.repos + 4), rpe: '0' }, b: { fc: fcAt(0.45 + R() * 0.1), rpe: '3' }, c: { fc: fcAt(mid + (R() - 0.5) * 0.2), rpe: '6' } }, ra: radar([3, 7, 8, 3, 2, 2]), rb: radar([6, 6, 7, 6, 5, 5]), retiens: o.retiens };
+    const T2 = THEMES[2], mid2 = (T2.pmin + T2.pmax) / 2;
+    d.seances.s1 = { date: day(0), r: { a: { fc: fcAt(mid2 - 0.06 + R() * 0.06), rpe: '5' }, b: { fc: fcAt(mid2 + (R() - 0.5) * 0.1), rpe: '6' }, c: { fc: fcAt(mid2 + 0.02 + R() * 0.08), rpe: '7' } }, ra: radar([5, 7, 8, 5, 4, 4]), rb: radar([6, 6, 7, 6, 5, 5]), rc: radar([7, 6, 6, 7, 6, 6]), retiens: o.retiens };
     d.seances.s2 = { date: day(1), r1: { a: { fc: fcAt(0.78 + R() * 0.05), rpe: '6' }, b: { fc: fcAt(0.86 + R() * 0.06), rpe: '8' }, c: { fc: fcAt(0.88 + R() * 0.06), rpe: '8' } }, r2: { a: { fc: fcAt(0.72 + R() * 0.06), rpe: '5' }, b: { fc: fcAt(0.75 + R() * 0.08), rpe: '6' }, c: { fc: fcAt(0.78 + R() * 0.09), rpe: '7' } }, ra: radar([8, 5, 6, 8, 7, 8]), rb: radar([6, 7, 6, 6, 6, 6]), param: o.param };
     d.seances.s3 = { date: day(2), r: { a: { fc: fcAt(0.45), rpe: '2' }, b: { fc: fcAt(0.55 + R() * 0.08), rpe: '3' }, c: { fc: fcAt(0.6 + R() * 0.08), rpe: '4' } }, ra: radar([2, 6, 5, 2, 2, 2]), rb: radar([4, 6, 5, 4, 4, 3]) };
     for (const id of ['s4', 's5', 's6']) {
