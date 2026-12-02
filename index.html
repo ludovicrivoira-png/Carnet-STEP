@@ -330,6 +330,8 @@ const THEMES = {
   2: { n: 2, nom: 'Long et soutenu', dev: 'Capacité aérobie', pmin: 0.70, pmax: 0.85, rpe: '5 à 7', vol: [20, 26], parole: 'Je peux dire une phrase courte' },
   3: { n: 3, nom: 'Modéré et prolongé', dev: 'Endurance fondamentale', pmin: 0.50, pmax: 0.65, rpe: '3 à 4', vol: [25, 30], parole: 'Je peux tenir une conversation' }
 };
+// Thèmes proposés en 1re (le thème 3 reste défini pour lire d'anciennes données)
+const THEMES_ACTIFS = [1, 2];
 
 const RADAR_AXES = [
   { k: 'ess', l: 'Essoufflement', s: 'respiratoire' },
@@ -627,7 +629,7 @@ function radarSVG(vals, cmp) {
   const ICON_LOCK = '<svg class="lock-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
   const ICON_QR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>';
   function themeOptions(sel, emptyLabel) {
-    return `<option value="">${esc(emptyLabel)}</option>` + [1, 2, 3].map(n => `<option value="${n}">Thème ${n} – ${THEMES[n].nom}</option>`).join('');
+    return `<option value="">${esc(emptyLabel)}</option>` + THEMES_ACTIFS.map(n => `<option value="${n}">Thème ${n} – ${THEMES[n].nom}</option>`).join('');
   }
   function resolveTheme(code) {
     if (!code) return null;
@@ -701,7 +703,7 @@ function radarSVG(vals, cmp) {
       if (c.ok) {
         const ex = Math.round(c.repos + c.fcr * 0.7);
         out += `<p class="hint" style="margin-bottom:10px">FC cible = FC repos + (FCR × % d’intensité). À 70 % : ${c.repos} + ${c.fcr} × 0,70 = ${ex} puls/min.</p>`;
-        out += `<div class="tbl-wrap"><table class="ztable"><thead><tr><th>Thème</th><th>FC cible basse</th><th>FC cible haute</th></tr></thead><tbody>${[1, 2, 3].map(n => { const z = zoneFor(S, n), T = THEMES[n]; return `<tr class="t${n}"><td><b>Thème ${n}</b><br><small>${T.nom}</small></td><td>à ${Math.round(T.pmin * 100)} % : <b>${z.bas}</b></td><td>à ${Math.round(T.pmax * 100)} % : <b>${z.haut}</b></td></tr>`; }).join('')}</tbody></table></div>`;
+        out += `<div class="tbl-wrap"><table class="ztable"><thead><tr><th>Thème</th><th>FC cible basse</th><th>FC cible haute</th></tr></thead><tbody>${THEMES_ACTIFS.map(n => { const z = zoneFor(S, n), T = THEMES[n]; return `<tr class="t${n}"><td><b>Thème ${n}</b><br><small>${T.nom}</small></td><td>à ${Math.round(T.pmin * 100)} % : <b>${z.bas}</b></td><td>à ${Math.round(T.pmax * 100)} % : <b>${z.haut}</b></td></tr>`; }).join('')}</tbody></table></div>`;
         out += '<p class="note">Les formules donnent une estimation. Tes ressentis (essoufflement, capacité à parler, RPE) permettent de vérifier et d’ajuster.</p>';
       }
       return out;
@@ -938,7 +940,7 @@ function radarSVG(vals, cmp) {
       <div class="meta" style="padding:14px">
         <div class="field"><label for="${fid(p + '.partenaire')}">Partenaire observé(e)</label><input type="text" id="${fid(p + '.partenaire')}" data-b="${p}.partenaire" placeholder="Prénom"></div>
         <div class="row2"><div class="field"><label for="${fid(p + '.date')}">Date</label><input type="date" id="${fid(p + '.date')}" data-b="${p}.date"></div>
-        <div class="field"><label for="${fid(p + '.theme')}">Son thème</label><select id="${fid(p + '.theme')}" data-b="${p}.theme"><option value="">—</option>${[1, 2, 3].map(n => `<option value="${n}">Thème ${n} – ${THEMES[n].nom}</option>`).join('')}</select></div></div>
+        <div class="field"><label for="${fid(p + '.theme')}">Son thème</label><select id="${fid(p + '.theme')}" data-b="${p}.theme"><option value="">—</option>${THEMES_ACTIFS.map(n => `<option value="${n}">Thème ${n} – ${THEMES[n].nom}</option>`).join('')}</select></div></div>
         <div class="field" style="margin:0"><span class="lbl">Sa zone cible <small>demande-la à ton partenaire</small></span><div class="row2"><input type="number" inputmode="numeric" placeholder="de … puls/min" aria-label="Zone cible basse" data-b="${p}.bas"><input type="number" inputmode="numeric" placeholder="à … puls/min" aria-label="Zone cible haute" data-b="${p}.haut"></div></div>
       </div>
       <h2 class="h2">Mes relevés</h2><div class="rel-grid">${series}</div>
@@ -949,7 +951,7 @@ function radarSVG(vals, cmp) {
   /* ---------- vue : fiches ---------- */
   const FICHES = [
     { k: 'carnet', t: 'Le carnet et les attendus', s: 'À quoi sert ce carnet, AFL1, AFL2, AFL3' },
-    { k: 'themes', t: 'Les 3 thèmes d’entraînement', s: 'Intensité, RPE, volume, exemples de séquences' },
+    { k: 'themes', t: 'Les 2 thèmes d’entraînement', s: 'Intensité, RPE, volume, exemples de séquences' },
     { k: 'parametres', t: 'Mes paramètres d’entraînement', s: 'Ce que je fais varier + lexique des pas' },
     { k: 'outils', t: 'Mes outils pour analyser', s: 'Échelle RPE, test de la parole, radar, régulation' },
     { k: 'securite', t: 'La sécurité en step', s: 'Les 10 règles et la bonne posture' },
@@ -988,14 +990,14 @@ function radarSVG(vals, cmp) {
       [1, 'Puissance aérobie : produire plus d’énergie, monter vite en intensité', 'Séries courtes (jusqu’à 4 min), récupération jusqu’à 4 min', '6 × 3 min / récup 3 min', 'Essoufflement fort, chaleur, jambes « qui brûlent »'],
       [2, 'Capacité aérobie : tenir longtemps un effort soutenu', 'Au moins 3 séries, récupération jusqu’à 4 min', '3 × 7 min / récup 4 min', 'Essoufflement marqué mais contrôlé, sudation'],
       [3, 'Endurance fondamentale : entretenir sa santé, mieux récupérer', '2 à 4 séries, récupération jusqu’à 5 min', '2 × 12 min / récup 4 min', 'Respiration aisée, sensation de bien-être']
-    ].map(([n, dev, org, ex, res]) => { const T = THEMES[n]; return `<div class="theme-card t${n}"><h3>Thème ${n} – ${T.nom}</h3><dl class="kv"><dt>Je développe</dt><dd>${dev}</dd><dt>Intensité</dt><dd>${Math.round(T.pmin * 100)} à ${Math.round(T.pmax * 100)} % FCR</dd><dt>RPE visé</dt><dd>${T.rpe}</dd><dt>Test de la parole</dt><dd>${T.parole}</dd><dt>Volume total</dt><dd>${T.vol[0]} à ${T.vol[1]} min (repère FCA)</dd><dt>Organisation</dt><dd>${org}</dd><dt>Exemple</dt><dd>${ex}</dd><dt>Ressentis</dt><dd>${res}</dd></dl></div>`; }).join('')}
+    ].filter(([n]) => THEMES_ACTIFS.includes(n)).map(([n, dev, org, ex, res]) => { const T = THEMES[n]; return `<div class="theme-card t${n}"><h3>Thème ${n} – ${T.nom}</h3><dl class="kv"><dt>Je développe</dt><dd>${dev}</dd><dt>Intensité</dt><dd>${Math.round(T.pmin * 100)} à ${Math.round(T.pmax * 100)} % FCR</dd><dt>RPE visé</dt><dd>${T.rpe}</dd><dt>Test de la parole</dt><dd>${T.parole}</dd><dt>Volume total</dt><dd>${T.vol[0]} à ${T.vol[1]} min (repère FCA)</dd><dt>Organisation</dt><dd>${org}</dd><dt>Exemple</dt><dd>${ex}</dd><dt>Ressentis</dt><dd>${res}</dd></dl></div>`; }).join('')}
       <p class="callout">Je reprends quand ma FC est redescendue vers 110-120 puls/min (FC de reprise).</p></div>`,
     parametres: `<div class="cols2"><div class="card"><h3 class="h3">Paramètres énergétiques (intensité)</h3><ul style="margin:0;padding-left:20px"><li>Hauteur du step (1 à 3 rehausses)</li><li>Tempo de la musique (130 à 145 BPM)</li><li>Bras au-dessus des épaules</li><li>Impulsions / sursauts contrôlés</li><li>Lests légers aux poignets (≤ 1 kg, jamais aux chevilles)</li><li>Éléments à côté du step (8 temps maximum)</li><li>Durée des séries, nombre de séries, temps de récupération</li></ul></div>
       <div class="card"><h3 class="h3">Paramètres biomécaniques (complexité)</h3><ul style="margin:0;padding-left:20px"><li>Pas complexes : pas de base + rotation, saut, changement de direction ou croisement</li><li>Dissociation bras / jambes</li><li>Changements d’orientation sur le step</li><li>Trajets marqués (traversées, en L, en V)</li><li>Vitesse d’exécution, contretemps</li><li>Investir côté droit et côté gauche de façon équilibrée</li></ul></div></div>
       <h2 class="h2">Lexique des pas</h2><div class="card lex">${[['Basic', 'Montée D-G, descente D-G (4 temps)'], ['Run', 'Montée en course légère, sans bruit'], ['V-step', 'Montée pieds écartés en V, descente pieds serrés'], ['Traversée', 'Passage d’un côté à l’autre du step'], ['Knee up / genou', 'Montée, genou levé, descente'], ['Jazz square', 'Pas croisé en carré (4 temps)'], ['Tap', 'Pointe du pied posée sans transfert de poids'], ['Mambo', 'Pied avant – retour – pied arrière – retour'], ['L-step', 'Montée de face, descente sur le côté (trajet en L)'], ['Cheval (chevauché)', 'Step entre les jambes, montée/descente latérale'], ['Lunge (fente)', 'Depuis le step, jambe tendue vers l’arrière, pointe au sol'], ['Talon-fesse', 'Montée, talon vers la fesse, descente']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
       <p class="note">(D) = départ pied droit ; (G) = départ pied gauche. Un bloc = 32 temps (4 × 8 temps).</p>`,
     outils: `<h2 class="h2" style="margin-top:0">L’échelle de difficulté perçue (RPE, Borg CR10)</h2><div class="borg">${BORG.map((b, i) => `<div><b class="r${i}">${i}</b><span>${b[0]}</span></div>`).join('')}</div><p class="note">À la fin de chaque série, je donne une note de 0 à 10 à la difficulté globale de l’effort.</p>
-      <h2 class="h2">Le test de la parole</h2><div class="stack"><div class="consigne t3" style="margin:0">Je parle facilement → thème 3</div><div class="consigne t2" style="margin:0">Je dis une phrase courte → thème 2</div><div class="consigne t1" style="margin:0">Quelques mots seulement → thème 1</div></div>
+      <h2 class="h2">Le test de la parole</h2><div class="stack"><div class="consigne t3" style="margin:0">Je parle facilement → intensité trop basse : j’accélère</div><div class="consigne t2" style="margin:0">Je dis une phrase courte → thème 2</div><div class="consigne t1" style="margin:0">Quelques mots seulement → thème 1</div></div>
       <h2 class="h2">Ma grille radar des ressentis</h2><div class="card"><p style="margin-top:0">Je place un point de 0 à 10 sur chaque axe : l’appli relie les points.</p><dl class="kv"><dt>Respiratoire</dt><dd>essoufflement</dd><dt>Musculaire</dt><dd>fatigue, « brûlures » dans les jambes</dd><dt>Thermique</dt><dd>chaleur, sudation</dd><dt>Global</dt><dd>difficulté perçue (RPE)</dd><dt>Cognitif</dt><dd>concentration, mémorisation des blocs</dd><dt>Psychologique</dt><dd>plaisir, envie de continuer</dd></dl><p class="note">Je compare les radars d’une séance à l’autre : la même charge paraît-elle plus facile ? (= progrès). L’appli superpose ton radar de la séance 1 en pointillés.</p></div>
       <h2 class="h2">Comment je régule ?</h2><div class="cols2"><div class="card" style="background:var(--low-bg)"><h3 class="h3">FC trop basse (sous ma zone)</h3><ul style="margin:0;padding-left:20px"><li>j’augmente la hauteur du step ou le tempo,</li><li>je lève les bras au-dessus des épaules,</li><li>j’ajoute des impulsions, je raccourcis la récupération.</li></ul></div><div class="card" style="background:var(--high-bg)"><h3 class="h3">FC trop haute (au-dessus de ma zone)</h3><ul style="margin:0;padding-left:20px"><li>je baisse la hauteur, je garde les bras bas,</li><li>je supprime les impulsions,</li><li>j’allonge la récupération ou je raccourcis la série.</li></ul></div></div>`,
     securite: `<ol class="rules"><li>Tenue de sport, chaussures de sport lacées (amorti, maintien de la cheville), pas de bijoux.</li><li>Je vérifie mon step : stable, rehausses bien emboîtées, surface antidérapante, jamais posé sur un tapis.</li><li>Je place mon step à 1,50 m minimum des autres, dans le même sens que le groupe.</li><li>Je pose tout le pied sur le step (talon compris) ; je ne descends pas trop loin du step.</li><li>Dos droit : alignement pied-genou-bassin-épaule, gainage, regard horizontal, pas de cambrure.</li><li>Montée silencieuse et descente amortie (sur l’avant du pied puis le talon, genoux souples).</li><li>Interdit de descendre vers l’avant ou de monter de dos, de sauter d’un step à l’autre, de pivoter sur un genou bloqué.</li><li>Hauteur adaptée : le genou ne dépasse pas 90° à la montée. J’augmente la hauteur progressivement.</li><li>Échauffement (10 min) avant, retour au calme et étirements après, je m’hydrate à chaque récupération.</li><li class="sos"><b>Je m’arrête et je préviens l’enseignant si :</b> douleur à la poitrine, vertiges, nausée, essoufflement anormal, douleur articulaire, FC au-delà de ma FCmax.</li></ol>
@@ -1028,7 +1030,7 @@ function radarSVG(vals, cmp) {
       <p class="lbl" style="margin:0 0 4px">Pourquoi je m’entraîne ?</p>
       <div class="checks">${MOBILES.map(m => `<label class="chk"><input type="checkbox" data-b="projet.mobiles" data-arr="${esc(m)}"> <span>${esc(m)}</span></label>`).join('')}</div>
       <div class="field"><label for="f-autre">Autre</label><input type="text" id="f-autre" data-b="projet.autre"></div>
-      <div class="field"><label for="f-theme">J’ai choisi le thème</label><select id="f-theme" data-b="projet.theme">${themeOptions('', '— à choisir en séance 3 —')}</select><div data-calc="zone" data-th="projet"></div></div>
+      <div class="field"><label for="f-theme">J’ai choisi le thème</label><select id="f-theme" data-b="projet.theme">${themeOptions('', '— à choisir —')}</select><div data-calc="zone" data-th="projet"></div></div>
       <div class="field"><label for="f-justif">Je justifie <small>lien entre mon mobile, mes ressources et le thème</small></label><textarea id="f-justif" rows="5" data-b="projet.justif"></textarea></div>
 
       <h2 class="h2">Répartition des points AFL2 / AFL3</h2>
@@ -1192,7 +1194,7 @@ function radarSVG(vals, cmp) {
       s1: { date: '2026-11-05', theme: '2', r: { a: { fc: '68', rpe: '0' }, b: { fc: '128', rpe: '3' }, c: { fc: '161', rpe: '6' } }, ra: { ess: '3', plai: '7', conc: '8', rpe: '3', chal: '2', fat: '2' }, rb: { ess: '6', plai: '6', conc: '7', rpe: '6', chal: '5', fat: '5' }, retiens: 'Je mets environ 5 min pour entrer dans ma zone. Les blocs imposés me demandent beaucoup de concentration au début.' }
     };
     d.chore = { b3: { l: [{ pas: 'V-step', pied: 'D' }, { pas: 'Knee up / genou', pied: 'G' }, { pas: 'Traversée', pied: 'D', note: '+ ½ tour' }, {}], complexe: true } };
-    d.obs = [{ partenaire: 'Sarah', date: '2026-11-19', theme: '3', bas: '135', haut: '153', series: [{ fc: '138', rpe: '3', pied: true, dos: true, desc: false, ench: true }, { fc: '156', rpe: '5', pied: true, dos: false, desc: true, ench: true }], conseil: 'En série 2 tu dépasses ta zone : garde les bras bas sur le V-step et pense à la descente amortie.' }];
+    d.obs = [{ partenaire: 'Sarah', date: '2026-11-19', theme: '2', bas: '169', haut: '189', series: [{ fc: '174', rpe: '3', pied: true, dos: true, desc: false, ench: true }, { fc: '193', rpe: '7', pied: true, dos: false, desc: true, ench: true }], conseil: 'En série 2 tu dépasses ta zone : garde les bras bas sur le V-step et pense à la descente amortie.' }];
     return d;
   }
 
