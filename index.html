@@ -805,6 +805,8 @@ function radarSVG(vals, cmp) {
   }
 
   /* ---------- vue : une séance ---------- */
+  // Rappel affiché en bas de chaque séance
+  const RAPPEL_EXPORT = `<div class="card stack" style="margin-top:18px;border-left:5px solid var(--canard)"><p style="margin:0"><b>📤 Rappel : une fois mon bilan rempli, j’exporte mon carnet et je le dépose sur EcoleDirecte.</b></p><div class="btns"><button class="btn primary" data-act="export">Exporter mon carnet</button></div></div>`;
   function renderUnit(id) {
     const u = unitById(id);
     if (!u || !isUnlocked(id)) { view = { tab: 'seances', sub: null }; return renderSeances(); }
@@ -822,7 +824,7 @@ function radarSVG(vals, cmp) {
     const body = u.sections.map(sec => SECTION[sec.t](u, sec)).join('');
     const i = unitIndex(id), prev = UNITS[i - 1], next = UNITS[i + 1];
     const nav = `<div class="unit-nav">${prev ? `<button class="btn" data-go="u:${prev.id}">‹ ${esc(prev.titre)}</button>` : '<span></span>'}${next ? (isUnlocked(next.id) ? `<button class="btn" data-go="u:${next.id}">${esc(next.titre)} ›</button>` : '<span></span>') : '<span></span>'}</div>`;
-    return `<button class="back" data-go="seances">‹ Mes séances</button><header class="band"><h1>${esc(u.titre)}</h1><p>${esc(u.sous)}</p></header><div class="meta">${meta}</div>${body}${nav}`;
+    return `<button class="back" data-go="seances">‹ Mes séances</button><header class="band"><h1>${esc(u.titre)}</h1><p>${esc(u.sous)}</p></header><div class="meta">${meta}</div>${body}${RAPPEL_EXPORT}${nav}`;
   }
   function rpeStrip(p) {
     const lid = fid(p) + '-l';
